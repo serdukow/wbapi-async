@@ -32,7 +32,7 @@ classifiers = [
 ]
 dependencies = [
     "aiolimiter (>=1.2.1,<2.0.0)",
-    "httpx (>=0.28.1,<0.29.0)",
+    "httpx>=0.28.1,<0.30.0",
     "msgspec (>=0.19.0)",
     "typing-extensions (>=4.0) ; python_version < '3.11'",
 ]
