@@ -16,7 +16,6 @@ from .models import (
     GetAdvertsModel,
     GetAdvertsResponseItem,
     GetBalanceResponse,
-    GetBudgetResponse,
     GetCalendarPromotionsDetailsResponse,
     GetCalendarPromotionsNomenclaturesResponse,
     GetCalendarPromotionsResponse,
@@ -372,7 +371,7 @@ class GetAdvert(WBMethod[GetAdvertResponse]):
     """ID медиакампании"""
 
 
-class GetAdvertAdverts(WBMethod[GetAdvertsModel]):
+class GetAdvertAdvertsV2(WBMethod[GetAdvertsModel]):
     """Информация о кампаниях
 
     GET /api/advert/v2/adverts
@@ -640,30 +639,6 @@ class GetBalance(WBMethod[GetBalanceResponse]):
         "basic_secret": (5000, 5),
         "basic": (1800000, 1),
     }
-
-
-class GetBudget(WBMethod[GetBudgetResponse]):
-    """Бюджет кампании
-
-    GET /adv/v1/budget
-    """
-
-    __path__ = "/adv/v1/budget"
-    __http_method__ = "GET"
-    __returns__ = GetBudgetResponse
-    __query_params__ = {"id_": "id"}
-    __scope__ = Scope.PROMOTION
-    __host__ = "https://advert-api.wildberries.ru"
-    __sandbox_host__ = "https://advert-api-sandbox.wildberries.ru"
-    __rate_limits__ = {
-        "personal": (1000, 4),
-        "service": (1000, 4),
-        "basic_secret": (1000, 4),
-        "basic": (900000, 1),
-    }
-
-    id_: int
-    """ID кампании"""
 
 
 class GetCalendarPromotions(WBMethod[GetCalendarPromotionsResponse]):

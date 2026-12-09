@@ -467,7 +467,7 @@ class SalesReportsDetailedRes(WBModel):
     """Оптовая скидка для бизнеса, %"""
     seller_oper_name: str | None = _field(default=None, name="sellerOperName")
     """Обоснование для оплаты"""
-    seller_promo: str | None = _field(default=None, name="sellerPromo")
+    seller_promo: float | None = _field(default=None, name="sellerPromo")
     """Промокод, %"""
     seller_promo_discount: float | None = _field(default=None, name="sellerPromoDiscount")
     """Размер дополнительной скидки по собственной акции продавца, %"""

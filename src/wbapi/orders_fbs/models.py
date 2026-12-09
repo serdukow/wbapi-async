@@ -569,38 +569,6 @@ class SetSuppliesWaybillBody(WBModel):
     """Не более 100 элементов, не менее 1 элемент"""
 
 
-class ShippingPoint(WBModel):
-    """Данные пункта отгрузки"""
-
-    address: str | None = _field(default=None)
-    """Адрес"""
-    cargo_types: list[int] | None = _field(default=None, name="cargoTypes")
-    """Типы товаров, которые принимает пункт отгрузки:   - `1` — малогабаритный товар (МГТ)   - `2`
-    — сверхгабаритный товар (СГТ) …
-    """
-    city: str | None = _field(default=None)
-    """Населённый пункт"""
-    fulfillment: bool | None = _field(default=None)
-    """Услуга **Фулфилмент в СЦ** для поставки по модели FBS:   - `true` — доступна   - `false` —
-    недоступна
-    """
-    id: int | None = _field(default=None)
-    """ID пункта отгрузки"""
-    latitude: float | None = _field(default=None)
-    """Широта"""
-    longitude: float | None = _field(default=None)
-    """Долгота"""
-    name: str | None = _field(default=None)
-    """Название"""
-    office_type: str | None = _field(default=None, name="officeType")
-    """Тип пункта отгрузки:   - `sc` — сортировочный центр   - `sw` — склад   - `pp` — ПВЗ"""
-
-
-class ShippingPointsResponse(WBModel):
-    shipping_points: list[ShippingPoint] | None = _field(default=None, name="shippingPoints")
-    """Список пунктов отгрузки"""
-
-
 class Supply(WBModel):
     cargo_type: int | None = _field(default=None, name="cargoType")
     """Тип товара:   - `1` — малогабаритный товар (МГТ)   - `2` — сверхгабаритный товар (СГТ)   -

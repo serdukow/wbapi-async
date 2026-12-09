@@ -18,7 +18,7 @@ from .methods import (
     DeleteCampaign,
     DeleteNormqueryBid,
     GetAdvert,
-    GetAdvertAdverts,
+    GetAdvertAdvertsV2,
     GetAdvertAdvertsV3,
     GetAdvertBidsRecommendations,
     GetAdvertBudget,
@@ -28,7 +28,6 @@ from .methods import (
     GetAdverts,
     GetAdvertV4Fullstats,
     GetBalance,
-    GetBudget,
     GetCalendarPromotions,
     GetCalendarPromotionsDetails,
     GetCalendarPromotionsNomenclatures,
@@ -62,7 +61,6 @@ from .models import (
     GetAdvertsModel,
     GetAdvertsResponseItem,
     GetBalanceResponse,
-    GetBudgetResponse,
     GetCalendarPromotionsDetailsResponse,
     GetCalendarPromotionsNomenclaturesResponse,
     GetCalendarPromotionsResponse,
@@ -256,7 +254,7 @@ class Promotion:
         """
         return await GetAdvert(id_=id_).emit(self._api)
 
-    async def get_advert_adverts(
+    async def get_advert_adverts_v2(
         self, *, ids: str | None = None, payment_type: str | None = None, statuses: str | None = None
     ) -> GetAdvertsModel:
         """Информация о кампаниях
@@ -266,7 +264,7 @@ class Promotion:
         :param statuses: Статусы кампаний: - `-1` — удалена, процесс удаления будет завершён в течение 10
             минут - `4` — готова к запуску - `7` — завершена - `8` — отменена …
         """
-        return await GetAdvertAdverts(ids=ids, payment_type=payment_type, statuses=statuses).emit(self._api)
+        return await GetAdvertAdvertsV2(ids=ids, payment_type=payment_type, statuses=statuses).emit(self._api)
 
     async def get_advert_adverts_v3(
         self,
@@ -430,13 +428,6 @@ class Promotion:
     async def get_balance(self) -> GetBalanceResponse:
         """Баланс"""
         return await GetBalance().emit(self._api)
-
-    async def get_budget(self, *, id_: int) -> GetBudgetResponse:
-        """Бюджет кампании
-
-        :param id_: ID кампании
-        """
-        return await GetBudget(id_=id_).emit(self._api)
 
     async def get_calendar_promotions(
         self,
