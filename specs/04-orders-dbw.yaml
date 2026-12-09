@@ -5,7 +5,7 @@ info:
   description: |+
     <div class="api-block">
 
-    С помощью методов Заказы DBW (Доставка курьером WB) вы можете:
+    С помощью методов Заказы DBW (Деливери WB) вы можете:
       - получать информацию о [сборочных заданиях](/openapi/orders-dbw#tag/dbwAssemblyOrders), управлять статусами и отменять сборочные задания
       - получать, добавлять, редактировать и удалять [метаданные](/openapi/orders-dbw#tag/dbwLabelIdentifiers) сборочных заданий
 
@@ -23,9 +23,45 @@ tags:
   - name: Сборочные задания DBW
     x-displayName: Сборочные задания DBW
     description: ''
+    x-tagKey: dbwAssemblyOrders
+    x-description: |
+      <div class="description_auth">
+        Для доступа к методам используйте <a href="./api-information#tag/authorization/Kak-sozdat-personalnyj-bazovyj-ili-testovyj-token">токен</a> для категории <strong>Маркетплейс</strong>
+      </div>
+
+      Для работы со сборочными заданиями DBW:
+      1. Получите [новое] сборочное задание(./orders-dbw#tag/dbwAssemblyOrders/operation/getV3DbwOrdersNew).
+      2. Переведите его [на сборку](./orders-dbw#tag/dbwAssemblyOrders/operation/patchV3DbwOrdersOrderIdConfirm).
+      3. Получите [информацию о курьере](./orders-dbw#tag/dbwAssemblyOrders/operation/postV3DbwOrdersCourier) (телефон, номер автомобиля).
+      <br>Чтобы курьер мог связаться с вами [привяжите](./item-management#tag/sellerWarehouses/operation/putV3DbwWarehousesWarehouseIdContacts) свои контакты к складу. Вы так же можете [получить](./item-management#tag/sellerWarehouses/operation/getV3DbwWarehousesWarehouseIdContacts) текущий список своих контактов.
+      4. [Получите](./orders-dbw#tag/dbwAssemblyOrders/operation/postV3DbwOrdersStickers), распечатайте и прикрепите стикеры.
+      5. Переведите сборочное задание [в доставку](./orders-dbw#tag/dbwAssemblyOrders/operation/postV3DbwOrdersStatusDeliver).
+      6. Дождитесь курьера.
+      7. Курьер забирает заказ и отвозит покупателю.
+      8. Покупатель принимает заказ или отказывается от него.
+      9. Если покупатель принимает заказ, курьер переводит сборочное задание в статус `receive`. Если отказывается — в `reject`.
+
+        <div class="description_important">
+          Узнать больше о сборочных заданиях DBW можно в <a href="https://seller.wildberries.ru/help-center/category/01956ff5-e134-74f3-a798-24b6b49a403b">справочном центре</a>
+        </div>
   - name: Идентификаторы маркировки DBW
     x-displayName: Идентификаторы маркировки DBW
     description: ''
+    x-tagKey: dbwLabelIdentifiers
+    x-description: |
+      <div class="description_auth">
+        Для доступа к методам используйте <a href="./api-information#tag/authorization/Kak-sozdat-personalnyj-bazovyj-ili-testovyj-token">токен</a> для категории <strong>Маркетплейс</strong>
+      </div>
+
+      <div class="description_important">
+        Узнать больше об идентификаторах маркировки можно в <a href="https://seller.wildberries.ru/instructions/material/A-305?goBackOption=prevRoute&categoryId=6d85301c-719b-4145-9275-2ac8b793f345">справочном центре</a>
+      </div>
+
+      С помощью методов этого подраздела вы можете [получать](./orders-dbw#tag/dbwLabelIdentifiers/operation/postV3DbwOrdersMetaDetails), [удалять](./orders-dbw#tag/dbwLabelIdentifiers/operation/postV3DbwOrdersMetaDelete) и редактировать идентификаторы маркировки [сборочных заданий](./orders-dbw#tag/dbwAssemblyOrders):
+        - [Код маркировки Честного знака](./orders-dbw#tag/dbwLabelIdentifiers/operation/postV3DbwOrdersMetaSgtin)
+        - [УИН](./orders-dbw#tag/dbwLabelIdentifiers/operation/putV3DbwOrdersOrderIdMetaUin)
+        - [IMEI](./orders-dbw#tag/dbwLabelIdentifiers/operation/putV3DbwOrdersOrderIdMetaImei)
+        - [GTIN](./orders-dbw#tag/dbwLabelIdentifiers/operation/putV3DbwOrdersOrderIdMetaGtin)
 paths:
   /api/v3/dbw/orders/new:
     servers:
@@ -43,12 +79,12 @@ paths:
         Метод возвращает список всех новых [сборочных заданий](/openapi/orders-dbw#tag/dbwAssemblyOrders), которые есть у продавца на момент запроса.
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для следующих методов DBW:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для следующих методов DBW:
         <ul>
             <li>получение и обновление списка контактов</li>
             <li>получение и удаление идентификаторов маркировки</li>
             <li>методы сборочных заданий</li>
-        </ul> 
+        </ul>
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -76,9 +112,23 @@ paths:
         '402':
           $ref: '#/components/responses/402'
         '403':
-          $ref: '#/components/responses/AccessDenied'
+          description: Доступ запрещён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                AccessDenied:
+                  $ref: '#/components/examples/AccessDenied'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbwAssemblyOrders
   /api/v3/dbw/orders:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -97,12 +147,12 @@ paths:
         Можно получить данные за заданный период, максимум 30 календарных дней одним запросом.
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для следующих методов DBW:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для следующих методов DBW:
         <ul>
             <li>получение и обновление списка контактов</li>
             <li>получение и удаление идентификаторов маркировки</li>
             <li>методы сборочных заданий</li>
-        </ul> 
+        </ul>
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -156,9 +206,23 @@ paths:
         '402':
           $ref: '#/components/responses/402'
         '403':
-          $ref: '#/components/responses/AccessDenied'
+          description: Доступ запрещён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                AccessDenied:
+                  $ref: '#/components/examples/AccessDenied'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbwAssemblyOrders
   /api/v3/dbw/orders/delivery-date:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -176,12 +240,12 @@ paths:
         <br>
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для следующих методов DBW:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для следующих методов DBW:
         <ul>
             <li>получение и обновление списка контактов</li>
             <li>получение и удаление идентификаторов маркировки</li>
             <li>методы сборочных заданий</li>
-        </ul> 
+        </ul>
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -218,9 +282,23 @@ paths:
         '402':
           $ref: '#/components/responses/402'
         '403':
-          $ref: '#/components/responses/AccessDenied'
+          description: Доступ запрещён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                AccessDenied:
+                  $ref: '#/components/examples/AccessDenied'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbwAssemblyOrders
   /api/marketplace/v3/dbw/orders/client:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -237,12 +315,12 @@ paths:
         Метод возвращает информацию о покупателях по ID сборочных заданий.
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для следующих методов DBW:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для следующих методов DBW:
         <ul>
             <li>получение и обновление списка контактов</li>
             <li>получение и удаление идентификаторов маркировки</li>
             <li>методы сборочных заданий</li>
-        </ul> 
+        </ul>
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -283,9 +361,23 @@ paths:
         '402':
           $ref: '#/components/responses/402'
         '403':
-          $ref: '#/components/responses/AccessDenied'
+          description: Доступ запрещён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                AccessDenied:
+                  $ref: '#/components/examples/AccessDenied'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbwAssemblyOrders
   /api/v3/dbw/orders/status:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -331,12 +423,12 @@ paths:
         - `postponed_delivery` — курьерская доставка отложена
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для следующих методов DBW:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для следующих методов DBW:
         <ul>
             <li>получение и обновление списка контактов</li>
             <li>получение и удаление идентификаторов маркировки</li>
             <li>методы сборочных заданий</li>
-        </ul> 
+        </ul>
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -368,12 +460,18 @@ paths:
             application/json:
               schema:
                 type: object
+                required:
+                  - orders
                 properties:
                   orders:
                     type: array
                     nullable: false
                     items:
                       type: object
+                      required:
+                        - supplierStatus
+                        - wbStatus
+                        - id
                       properties:
                         id:
                           type: integer
@@ -408,9 +506,23 @@ paths:
         '402':
           $ref: '#/components/responses/402'
         '403':
-          $ref: '#/components/responses/AccessDenied'
+          description: Доступ запрещён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                AccessDenied:
+                  $ref: '#/components/examples/AccessDenied'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbwAssemblyOrders
   /api/v3/dbw/orders/{orderId}/confirm:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -427,12 +539,12 @@ paths:
         Метод переводит [сборочное задание](/openapi/orders-dbw#tag/dbwAssemblyOrders) в [статус](/openapi/orders-dbw#tag/dbwAssemblyOrders/operation/postV3DbwOrdersStatus) `confirm` — на сборке.
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для следующих методов DBW:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для следующих методов DBW:
         <ul>
             <li>получение и обновление списка контактов</li>
             <li>получение и удаление идентификаторов маркировки</li>
             <li>методы сборочных заданий</li>
-        </ul> 
+        </ul>
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -459,7 +571,20 @@ paths:
         '402':
           $ref: '#/components/responses/402'
         '403':
-          $ref: '#/components/responses/AccessDenied'
+          description: Доступ запрещён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                AccessDenied:
+                  $ref: '#/components/examples/AccessDenied'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -473,6 +598,7 @@ paths:
                   $ref: '#/components/examples/StatusMismatch'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbwAssemblyOrders
   /api/v3/dbw/orders/stickers:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -503,12 +629,12 @@ paths:
           - 400x300 px при `width=40&height=30` в запросе
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для следующих методов DBW:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для следующих методов DBW:
         <ul>
             <li>получение и обновление списка контактов</li>
             <li>получение и удаление идентификаторов маркировки</li>
             <li>методы сборочных заданий</li>
-        </ul> 
+        </ul>
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -619,9 +745,23 @@ paths:
         '402':
           $ref: '#/components/responses/402'
         '403':
-          $ref: '#/components/responses/AccessDenied'
+          description: Доступ запрещён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                AccessDenied:
+                  $ref: '#/components/examples/AccessDenied'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbwAssemblyOrders
   /api/marketplace/v3/dbw/orders/status/deliver:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -640,12 +780,12 @@ paths:
         </div>
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для следующих методов DBW:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для следующих методов DBW:
         <ul>
             <li>получение и обновление списка контактов</li>
             <li>получение и удаление идентификаторов маркировки</li>
             <li>методы сборочных заданий</li>
-        </ul> 
+        </ul>
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -698,9 +838,23 @@ paths:
         '402':
           $ref: '#/components/responses/402'
         '403':
-          $ref: '#/components/responses/AccessDenied'
+          description: Доступ запрещён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                AccessDenied:
+                  $ref: '#/components/examples/AccessDenied'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbwAssemblyOrders
   /api/v3/dbw/orders/courier:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -715,12 +869,12 @@ paths:
         Метод возвращает контактные данные и номер автомобиля курьера по ID сборочного задания. <br> Для сборочных заданий в статусах `confirm`, `complete`.
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для следующих методов DBW:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для следующих методов DBW:
         <ul>
             <li>получение и обновление списка контактов</li>
             <li>получение и удаление идентификаторов маркировки</li>
             <li>методы сборочных заданий</li>
-        </ul> 
+        </ul>
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -759,9 +913,23 @@ paths:
         '402':
           $ref: '#/components/responses/402'
         '403':
-          $ref: '#/components/responses/AccessDenied'
+          description: Доступ запрещён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                AccessDenied:
+                  $ref: '#/components/examples/AccessDenied'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbwAssemblyOrders
   /api/v3/dbw/orders/{orderId}/cancel:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -778,12 +946,12 @@ paths:
         Метод отменяет [сборочное задание](/openapi/orders-dbw#tag/dbwAssemblyOrders) и переводит в [статус](/openapi/orders-dbw#tag/dbwAssemblyOrders/operation/postV3DbwOrdersStatus) `cancel` — отменено продавцом.
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для методов DBW:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для методов DBW:
         <ul>
             <li>получение и обновление списка контактов</li>
             <li>получение и удаление идентификаторов маркировки</li>
             <li>управление сборочными заданиями</li>
-        </ul> 
+        </ul>
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -814,7 +982,20 @@ paths:
         '402':
           $ref: '#/components/responses/402'
         '403':
-          $ref: '#/components/responses/AccessDenied'
+          description: Доступ запрещён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                AccessDenied:
+                  $ref: '#/components/examples/AccessDenied'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -828,6 +1009,7 @@ paths:
                   $ref: '#/components/examples/StatusMismatch'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbwAssemblyOrders
   /api/marketplace/v3/dbw/orders/meta/details:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -851,12 +1033,12 @@ paths:
           - `sgtin` — [код маркировки Честного знака](/openapi/orders-dbw#tag/dbwLabelIdentifiers/operation/postV3DbwOrdersMetaSgtin)
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для следующих методов DBW:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для следующих методов DBW:
         <ul>
             <li>получение и обновление списка контактов</li>
             <li>получение и удаление идентификаторов маркировки</li>
             <li>методы сборочных заданий</li>
-        </ul> 
+        </ul>
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -903,8 +1085,15 @@ paths:
                 origin: dbs-public-api
                 requestId: f1787bd2d1fdс35d6f537316514у4a05
                 title: AccessDenied
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbwLabelIdentifiers
   /api/marketplace/v3/dbw/orders/meta/delete:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -927,12 +1116,12 @@ paths:
         Можно передать только один ключ.
 
           <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для следующих методов DBW:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для следующих методов DBW:
         <ul>
             <li>получение и обновление списка контактов</li>
             <li>получение и удаление идентификаторов маркировки</li>
             <li>методы сборочных заданий</li>
-        </ul> 
+        </ul>
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -982,9 +1171,23 @@ paths:
         '402':
           $ref: '#/components/responses/402'
         '403':
-          $ref: '#/components/responses/AccessDenied'
+          description: Доступ запрещён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                AccessDenied:
+                  $ref: '#/components/examples/AccessDenied'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbwLabelIdentifiers
   /api/marketplace/v3/dbw/orders/meta/sgtin:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -1002,12 +1205,12 @@ paths:
         Получить загруженные маркировки можно в [идентификаторах маркировки сборочного задания](/openapi/orders-dbw#tag/dbwLabelIdentifiers/operation/postV3DbwOrdersMetaDetails).
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для следующих методов DBW:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для следующих методов DBW:
         <ul>
             <li>получение и обновление списка контактов</li>
             <li>получение и удаление идентификаторов маркировки</li>
             <li>методы сборочных заданий</li>
-        </ul> 
+        </ul>
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -1056,9 +1259,23 @@ paths:
         '402':
           $ref: '#/components/responses/402'
         '403':
-          $ref: '#/components/responses/AccessDenied'
+          description: Доступ запрещён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                AccessDenied:
+                  $ref: '#/components/examples/AccessDenied'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbwLabelIdentifiers
   /api/v3/dbw/orders/{orderId}/meta/uin:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -1076,7 +1293,7 @@ paths:
         Закрепить УИН можно только за сборочным заданием в [статусе](/openapi/orders-dbw#tag/dbwAssemblyOrders/operation/postV3DbwOrdersStatus) `confirm` и если в [идентификаторах маркировки сборочного задания](/openapi/orders-dbw#tag/dbwLabelIdentifiers/operation/postV3DbwOrdersMetaDetails) есть поле `uin`.
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для всех методов <strong>закрепления идентификаторов маркировки DBW</strong>:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для всех методов <strong>закрепления идентификаторов маркировки DBW</strong>:
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -1122,7 +1339,20 @@ paths:
         '402':
           $ref: '#/components/responses/402'
         '403':
-          $ref: '#/components/responses/AccessDenied'
+          description: Доступ запрещён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                AccessDenied:
+                  $ref: '#/components/examples/AccessDenied'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -1136,6 +1366,7 @@ paths:
                   $ref: '#/components/examples/FailedToUpdateMeta'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbwLabelIdentifiers
   /api/v3/dbw/orders/{orderId}/meta/imei:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -1154,7 +1385,7 @@ paths:
         Закрепить IMEI можно только за сборочным заданием в [статусе](/openapi/orders-dbw#tag/dbwAssemblyOrders/operation/postV3DbwOrdersStatus) `confirm` и если в [идентификаторах маркировки сборочного задания](/openapi/orders-dbw#tag/dbwLabelIdentifiers/operation/postV3DbwOrdersMetaDetails) есть поле `imei`.
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для всех методов <strong>закрепления идентификаторов маркировки DBW</strong>:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для всех методов <strong>закрепления идентификаторов маркировки DBW</strong>:
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -1200,7 +1431,20 @@ paths:
         '402':
           $ref: '#/components/responses/402'
         '403':
-          $ref: '#/components/responses/AccessDenied'
+          description: Доступ запрещён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                AccessDenied:
+                  $ref: '#/components/examples/AccessDenied'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -1214,6 +1458,7 @@ paths:
                   $ref: '#/components/examples/FailedToUpdateMeta'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbwLabelIdentifiers
   /api/v3/dbw/orders/{orderId}/meta/gtin:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -1232,7 +1477,7 @@ paths:
         <br><br>
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для всех методов <strong>закрепления идентификаторов маркировки DBW</strong>:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для всех методов <strong>закрепления идентификаторов маркировки DBW</strong>:
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -1278,7 +1523,20 @@ paths:
         '402':
           $ref: '#/components/responses/402'
         '403':
-          $ref: '#/components/responses/AccessDenied'
+          description: Доступ запрещён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                AccessDenied:
+                  $ref: '#/components/examples/AccessDenied'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -1292,6 +1550,7 @@ paths:
                   $ref: '#/components/examples/FailedToUpdateMeta'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbwLabelIdentifiers
 components:
   securitySchemes:
     HeaderApiKey:
@@ -1360,6 +1619,20 @@ components:
         data: {}
         code: StatusMismatch
         message: ''
+    AccessDenied:
+      value:
+        code: AccessDenied
+        message: ''
+    Response403TokenCategory:
+      value:
+        status: 403
+        statusText: Forbidden
+        title: Forbidden
+        detail: scope is not allowed for this resource
+        requestId: 2dbf6fc9-bad8-4ef9-a058-c938a8553ba5
+        origin: ag-marketplace
+        timestamp: '2026-09-03T13:55:15Z'
+      description: Неверная категория токена
   responses:
     '401':
       description: Не авторизован
@@ -1398,7 +1671,7 @@ components:
             detail: 'token problem; token is malformed: could not base64 decode signature: illegal base64 data at input byte 84'
             code: 07e4668e--a53a3d31f8b0-[UK-oWaVDUqNrKG]; 03bce=277; 84bd353bf-75
             requestId: 7b80742415072fe8b6b7f7761f1d1211
-            origin: s2s-api-auth-catalog
+            origin: ag-marketplace
             status: 401
             statusText: Unauthorized
             timestamp: '2024-09-30T06:52:38Z'
@@ -1455,7 +1728,7 @@ components:
             detail: limited by c122a060-a7fb-4bb4-abb0-32fd4e18d489
             code: 07e4668e-ac2242c5c8c5-[UK-4dx7JUdskGZ]
             requestId: 9d3c02cc698f8b041c661a7c28bed293
-            origin: s2s-api-auth-catalog
+            origin: ag-marketplace
             status: 429
             statusText: Too Many Requests
             timestamp: '2024-09-30T06:52:38Z'
@@ -1467,15 +1740,6 @@ components:
             $ref: '#/components/schemas/Error'
           example:
             code: NotFound
-            message: ''
-    AccessDenied:
-      description: Доступ запрещён
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Error'
-          example:
-            code: AccessDenied
             message: ''
   schemas:
     api.OrdersSGTINsSetRequest:
@@ -1512,6 +1776,7 @@ components:
       type: object
       required:
         - results
+        - requestId
       example:
         requestId: 03615778-eb9e-4f55-b4Of-fd3ac0fad2сc
         results:
@@ -1609,6 +1874,7 @@ components:
       type: object
       required:
         - results
+        - requestId
       properties:
         requestId:
           type: string
@@ -1685,6 +1951,15 @@ components:
           example:
             - 123456789
     ClientInfo:
+      required:
+        - replacementPhone
+        - phone
+        - firstName
+        - fullName
+        - additionalPhones
+        - additionalPhoneCodes
+        - orderId
+        - phoneCode
       properties:
         replacementPhone:
           type: string
@@ -1716,12 +1991,11 @@ components:
           type: array
           items:
             type: string
+            example: '79871234567'
           description: |
             Дополнительные номера телефонов для связи с покупателем. <br>
             Используйте, чтобы позвонить покупателю, если недоступен основной номер из `phone`. <br>
             Пустое значение означает, что номер не указан
-          example:
-            - '1234554321'
         additionalPhoneCodes:
           nullable: false
           type: array
@@ -1747,6 +2021,8 @@ components:
           nullable: false
       type: object
     ClientInfoResp:
+      required:
+        - orders
       properties:
         orders:
           description: Информация о покупателях
@@ -1756,6 +2032,9 @@ components:
       type: object
     OrderCourierInfo:
       type: object
+      required:
+        - courierInfo
+        - orderID
       properties:
         courierInfo:
           type: object
@@ -1768,6 +2047,8 @@ components:
           example: 2876979713
     OrderCourierInfoResp:
       type: object
+      required:
+        - orders
       properties:
         orders:
           type: array
@@ -1775,6 +2056,10 @@ components:
             $ref: '#/components/schemas/OrderCourierInfo'
     CourierContactsResponse:
       type: object
+      required:
+        - phone
+        - carNumber
+        - fullName
       properties:
         carNumber:
           type: string
@@ -1802,6 +2087,10 @@ components:
           example: '2025-09-06T11:00:00Z'
     CourierInfo:
       type: object
+      required:
+        - contacts
+        - updatedAt
+        - mustBeAssigned
       properties:
         contacts:
           type: object
@@ -1827,6 +2116,7 @@ components:
       type: object
       required:
         - requestId
+        - orders
       properties:
         requestId:
           type: string
@@ -1839,6 +2129,8 @@ components:
             type: object
             required:
               - isError
+              - metaDetails
+              - orderId
             properties:
               orderId:
                 type: integer
@@ -1868,6 +2160,10 @@ components:
                 description: Идентификаторы маркировки и статусы их валидации
                 items:
                   type: object
+                  required:
+                    - key
+                    - value
+                    - decision
                   properties:
                     key:
                       type: string
@@ -1990,6 +2286,29 @@ components:
       example: 13833711
     OrderNewDBW:
       type: object
+      required:
+        - salePrice
+        - requiredMeta
+        - comment
+        - options
+        - address
+        - orderUid
+        - groupId
+        - article
+        - colorCode
+        - rid
+        - createdAt
+        - skus
+        - id
+        - warehouseId
+        - nmId
+        - chrtId
+        - price
+        - convertedPrice
+        - currencyCode
+        - convertedCurrencyCode
+        - cargoType
+        - isZeroOrder
       properties:
         address:
           type: object
@@ -2019,7 +2338,7 @@ components:
           nullable: true
           example: 504658
         requiredMeta:
-          description: Список идентификаторов маркировки, доступных для сборочного задания. [Указывать IMEI](./orders-dbw#tag/dbwLabelIdentifiers/operation/putV3DbwOrdersOrderIdMetaImei) обязательно для [предмета](./work-with-products#tag/categoriesSubcategoriesAndCharacteristics/paths/~1content~1v2~1object~1all/get) `Смартфоны`, `"subjectId":515`
+          description: Список идентификаторов маркировки, доступных для сборочного задания. [Указывать IMEI](./orders-dbw#tag/dbwLabelIdentifiers/operation/putV3DbwOrdersOrderIdMetaImei) обязательно для [предмета](./item-management#tag/categoriesSubcategoriesAndCharacteristics/operation/getV2ObjectAll) `Смартфоны`, `"subjectId":515`
           type: array
           nullable: true
           items:
@@ -2067,15 +2386,15 @@ components:
           description: |
             Уникальный ID заказа. <br>
             Примечание: `rid` — это `srid` в ответах методов:
-              - [Заявки покупателей на возврат](./user-communication#tag/buyersReturns/operation/getV1Claims)
+              - [Заявки покупателей на возврат](./customer-communication#tag/buyersReturns/operation/getV1Claims)
               - [Лента заказов](./analytics#tag/orderFeed/operation/postV1OrderFeed)
               - [Заказы](./reports#tag/mainReports/operation/getV1SupplierOrders)
               - [Продажи](./reports#tag/mainReports/operation/getV1SupplierSales)
               - [Отчёт о возвратах и перемещении товаров](./reports#tag/returnsAndItemMovementReport)
-              - [Детализации к отчётам реализации по ID отчётов](./financial-reports-and-accounting#tag/financialReports/operation/postV1SalesReportsDetailedReportId)
-              - [Детализации к отчётам реализации за период](./financial-reports-and-accounting#tag/financialReports/operation/postV1SalesReportsDetailed)
-              - [Детализации к отчётам об издержках на приём платежей по ID отчётов](./financial-reports-and-accounting#tag/financialReports/operation/postV1AcquiringDetailedReportId)
-              - [Детализации к отчётам об издержках на приём платежей за период](./financial-reports-and-accounting#tag/financialReports/operation/postV1AcquiringDetailed)
+              - [Детализации к отчётам реализации по ID отчётов](./documents-and-accounting#tag/financialReports/operation/postV1SalesReportsDetailedReportId)
+              - [Детализации к отчётам реализации за период](./documents-and-accounting#tag/financialReports/operation/postV1SalesReportsDetailed)
+              - [Детализации к отчётам об издержках на приём платежей по ID отчётов](./documents-and-accounting#tag/financialReports/operation/postV1AcquiringDetailedReportId)
+              - [Детализации к отчётам об издержках на приём платежей за период](./documents-and-accounting#tag/financialReports/operation/postV1AcquiringDetailed)
           example: f884001e44e511edb8780242ac120002
         createdAt:
           type: string
@@ -2108,6 +2427,7 @@ components:
           example: 123456789
         chrtId:
           type: integer
+          format: uint64
           nullable: false
           description: ID размера товара в системе WB
           example: 987654321
@@ -2154,6 +2474,27 @@ components:
           example: false
     Order:
       type: object
+      required:
+        - options
+        - address
+        - comment
+        - orderUid
+        - groupId
+        - article
+        - colorCode
+        - rid
+        - createdAt
+        - skus
+        - id
+        - warehouseId
+        - nmId
+        - chrtId
+        - price
+        - convertedPrice
+        - currencyCode
+        - convertedCurrencyCode
+        - cargoType
+        - isZeroOrder
       properties:
         address:
           type: object
@@ -2211,15 +2552,15 @@ components:
           description: |
             Уникальный ID заказа. <br>
             Примечание: `rid` — это `srid` в ответах методов:
-              - [Заявки покупателей на возврат](./user-communication#tag/buyersReturns/operation/getV1Claims)
+              - [Заявки покупателей на возврат](./customer-communication#tag/buyersReturns/operation/getV1Claims)
               - [Лента заказов](./analytics#tag/orderFeed/operation/postV1OrderFeed)
               - [Заказы](./reports#tag/mainReports/operation/getV1SupplierOrders)
               - [Продажи](./reports#tag/mainReports/operation/getV1SupplierSales)
               - [Отчёт о возвратах и перемещении товаров](./reports#tag/returnsAndItemMovementReport)
-              - [Детализации к отчётам реализации по ID отчётов](./financial-reports-and-accounting#tag/financialReports/operation/postV1SalesReportsDetailedReportId)
-              - [Детализации к отчётам реализации за период](./financial-reports-and-accounting#tag/financialReports/operation/postV1SalesReportsDetailed)
-              - [Детализации к отчётам об издержках на приём платежей по ID отчётов](./financial-reports-and-accounting#tag/financialReports/operation/postV1AcquiringDetailedReportId)
-              - [Детализации к отчётам об издержках на приём платежей за период](./financial-reports-and-accounting#tag/financialReports/operation/postV1AcquiringDetailed)
+              - [Детализации к отчётам реализации по ID отчётов](./documents-and-accounting#tag/financialReports/operation/postV1SalesReportsDetailedReportId)
+              - [Детализации к отчётам реализации за период](./documents-and-accounting#tag/financialReports/operation/postV1SalesReportsDetailed)
+              - [Детализации к отчётам об издержках на приём платежей по ID отчётов](./documents-and-accounting#tag/financialReports/operation/postV1AcquiringDetailedReportId)
+              - [Детализации к отчётам об издержках на приём платежей за период](./documents-and-accounting#tag/financialReports/operation/postV1AcquiringDetailed)
           example: f884001e44e511edb8780242ac120002
         createdAt:
           type: string
@@ -2252,6 +2593,7 @@ components:
           example: 123456789
         chrtId:
           type: integer
+          format: uint64
           nullable: false
           description: ID размера товара в системе WB
           example: 987654321
@@ -2304,11 +2646,21 @@ components:
           example: false
     DeliveryDatesInfoResp:
       type: object
+      required:
+        - orders
       properties:
         orders:
           type: array
           items:
             type: object
+            required:
+              - dTimeFrom
+              - dTimeTo
+              - dTimeFromOld
+              - dTimeToOld
+              - dDateOld
+              - dDate
+              - id
             properties:
               dTimeFrom:
                 type: string
@@ -2344,3 +2696,39 @@ components:
                 type: integer
                 description: ID сборочного задания
                 example: 1234567890
+    Response4XX:
+      type: object
+      required:
+        - title
+        - detail
+        - requestId
+        - origin
+        - status
+        - statusText
+        - timestamp
+      properties:
+        title:
+          type: string
+          description: Заголовок ошибки
+        detail:
+          type: string
+          description: Детали ошибки
+        code:
+          type: string
+          description: Внутренний код ошибки
+        requestId:
+          type: string
+          description: ID запроса
+        origin:
+          type: string
+          description: ID внутреннего сервиса WB
+        status:
+          type: number
+          description: HTTP статус-код
+        statusText:
+          type: string
+          description: Расшифровка HTTP статус-кода
+        timestamp:
+          type: string
+          format: date-time
+          description: Дата и время запроса

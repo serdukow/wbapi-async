@@ -19,9 +19,14 @@ from .methods import (
     DeleteNormqueryBid,
     GetAdvert,
     GetAdvertAdverts,
+    GetAdvertAdvertsV3,
     GetAdvertBidsRecommendations,
+    GetAdvertBudget,
     GetAdvertConfig,
+    GetAdvertDailyLimits,
+    GetAdvertPositions,
     GetAdverts,
+    GetAdvertV4Fullstats,
     GetBalance,
     GetBudget,
     GetCalendarPromotions,
@@ -41,6 +46,7 @@ from .methods import (
     GetStop,
     GetSupplierSubjects,
     GetUpd,
+    SetAdvertDailyLimit,
     SetAdvertNormqueryBid,
     SetNormqueryBid,
     UpdateAdvertBid,
@@ -73,8 +79,9 @@ from .models import (
     UpdateAuctionNmsNmsItem,
     UpdateAuctionNmsResponse,
     UpdateAuctionPlacementPlacementsItem,
-    V0BidsRecommendationsCpmResponse,
+    V0BidsRecommendationsCpmResponse1,
     V0DeleteNormQueryBidsRequestItem,
+    V0GetDailyLimitsResponse,
     V0GetNormQueryBidsRequestItem,
     V0GetNormQueryBidsResponse,
     V0GetNormQueryListRequestItem,
@@ -82,11 +89,16 @@ from .models import (
     V0GetNormQueryMinusRequestItem,
     V0GetNormQueryMinusResponse,
     V0GetNormQueryStatsResponse,
+    V0PositionsResponse,
+    V0PutDailyLimitsResponse,
     V0SetNormQueryBidsRequestItem,
     V1GetNormQueryStatsResponse,
     V1SetNormQueryBidsRequestItem,
     V1SetNormQueryBidsResponse,
+    V2BudgetResponse,
     V2GetConfigResponse,
+    V3GetAdvertsResponse,
+    V4FullStatsResponse,
 )
 
 
@@ -99,18 +111,16 @@ class Promotion:
 
     Узнать больше о маркетинге и продвижении можно в справочном центре
 
-    Методы маркетинга и продвижения позволяют:
-      1. Получать информацию о кампаниях продвижения и медиакампаниях
-      2. Создавать и управлять кампаниями
-      3. Управлять финансами кампаний
-      4. Выгружать статистику кампаний продвижения и медиакампаний
-      5. Работать с календарём акций
+    С помощью методов этого раздела вы можете:
+      - получать информацию о кампаниях продвижения и медиакампаниях
+      - создавать кампании
+      - управлять кампаниями и финансами кампаний
+      - настраивать поисковые кластеры кампаний
+      - выгружать статистику кампаний продвижения и медиакампаний
+      - работать с календарём акций
 
-    Данные синхронизируются с базой раз в 3 минуты. Статусы кампаний меняются раз в минуту. Ставки
-    кампаний меняются раз в 30 секунд.
-
-    Вы можете протестировать методы продвижения в песочнице. Также в песочнице доступны специальные
-    методы для управления тестовым балансом
+    Данные синхронизируются с базой раз в 3 минуты. Статусы кампаний обновляются раз в минуту, ставки
+    кампаний — раз в 30 секунд.
     """
 
     __slots__ = ("_api",)
@@ -151,7 +161,7 @@ class Promotion:
         :param cashback_sum: Сумма пополнения бюджета промо-бонусами. …
         :param return_: Флаг возврата ответа (`true` — в ответе вернется обновлённый размер бюджета
             кампании, `false` или не указать параметр вообще — не вернётся.)
-        :param sum: Общая сумма пополнения бюджета в базовых единицах валюты аккаунта продавца
+        :param sum: Общая сумма пополнения бюджета в базовых единицах валюты профиля продавца
         :param type_: Тип источника пополнения: - `0` — Счёт - `1` — Баланс - `3` — Бонусы
         """
         return await CreateBudgetDeposit(
@@ -258,9 +268,57 @@ class Promotion:
         """
         return await GetAdvertAdverts(ids=ids, payment_type=payment_type, statuses=statuses).emit(self._api)
 
+    async def get_advert_adverts_v3(
+        self,
+        *,
+        advert_ids: str | None = None,
+        limit: int | None = 50,
+        next_: str | None = "",
+        payment_type: str | None = None,
+        statuses: str | None = None,
+        auto_paginate: bool = False,
+    ) -> V3GetAdvertsResponse | list[Any]:
+        """Информация о кампаниях
+
+        :param advert_ids: ID кампаний
+        :param limit: Количество кампаний в ответе
+        :param next_: Параметр пагинации
+        :param payment_type: Тип оплаты: - `cpm` — за показы - `cpc` — за клик
+        :param statuses: Статусы кампаний: - `4` — готова к запуску - `7` — кампания завершена - `9` — идут
+            показы - `11` — кампания на паузе
+        :param auto_paginate: автоматически собрать все страницы выборки
+        """
+        call = GetAdvertAdvertsV3(
+            advert_ids=advert_ids, limit=limit, next_=next_, payment_type=payment_type, statuses=statuses
+        )
+        return await call.paginate(self._api) if auto_paginate else await call.emit(self._api)
+
+    async def iter_get_advert_adverts_v3(
+        self,
+        *,
+        advert_ids: str | None = None,
+        limit: int | None = 50,
+        next_: str | None = "",
+        payment_type: str | None = None,
+        statuses: str | None = None,
+    ) -> AsyncIterator[Any]:
+        """Информация о кампаниях — постранично, по одной записи.
+
+        :param advert_ids: ID кампаний
+        :param limit: Количество кампаний в ответе
+        :param next_: Параметр пагинации
+        :param payment_type: Тип оплаты: - `cpm` — за показы - `cpc` — за клик
+        :param statuses: Статусы кампаний: - `4` — готова к запуску - `7` — кампания завершена - `9` — идут
+            показы - `11` — кампания на паузе
+        """
+        async for item in GetAdvertAdvertsV3(
+            advert_ids=advert_ids, limit=limit, next_=next_, payment_type=payment_type, statuses=statuses
+        ).stream(self._api):
+            yield item
+
     async def get_advert_bids_recommendations(
         self, *, advert_id: int, nm_id: int
-    ) -> V0BidsRecommendationsCpmResponse:
+    ) -> V0BidsRecommendationsCpmResponse1:
         """Рекомендуемые ставки для карточек товаров и поисковых кластеров
 
         :param advert_id: ID кампании
@@ -268,9 +326,50 @@ class Promotion:
         """
         return await GetAdvertBidsRecommendations(advert_id=advert_id, nm_id=nm_id).emit(self._api)
 
+    async def get_advert_budget(self, *, advert_ids: list[int]) -> V2BudgetResponse:
+        """Остатки бюджетов кампаний
+
+        :param advert_ids: Список ID кампаний
+        """
+        return await GetAdvertBudget(advert_ids=advert_ids).emit(self._api)
+
     async def get_advert_config(self) -> V2GetConfigResponse:
         """Конфигурационные значения продвижения"""
         return await GetAdvertConfig().emit(self._api)
+
+    async def get_advert_daily_limits(self, *, advert_ids: str) -> V0GetDailyLimitsResponse:
+        """Получить настройки дневных лимитов кампаний
+
+        :param advert_ids: ID кампаний, максимум 100. Укажите значения через запятую
+        """
+        return await GetAdvertDailyLimits(advert_ids=advert_ids).emit(self._api)
+
+    async def get_advert_positions(
+        self, *, advert_ids: list[int], begin_date: str, end_date: str, nm_ids: list[int] | None = None
+    ) -> V0PositionsResponse:
+        """Позиции карточек товаров в поисковой выдаче
+
+        :param advert_ids: Список ID рекламных кампаний
+        :param begin_date: Дата начала интервала
+        :param end_date: Дата окончания интервала
+        :param nm_ids: Артикулы WB
+        """
+        return await GetAdvertPositions(
+            advert_ids=advert_ids, begin_date=begin_date, end_date=end_date, nm_ids=nm_ids
+        ).emit(self._api)
+
+    async def get_advert_v4_fullstats(
+        self, *, advert_ids: list[int], begin_date: str, end_date: str
+    ) -> V4FullStatsResponse:
+        """Плоская статистика кампаний
+
+        :param advert_ids: Список ID рекламных кампаний
+        :param begin_date: Дата начала интервала
+        :param end_date: Дата окончания интервала
+        """
+        return await GetAdvertV4Fullstats(
+            advert_ids=advert_ids, begin_date=begin_date, end_date=end_date
+        ).emit(self._api)
 
     async def get_adverts(
         self,
@@ -548,10 +647,33 @@ class Promotion:
         """
         return await GetUpd(from_=from_, to=to).emit(self._api)
 
+    async def set_advert_daily_limit(
+        self,
+        *,
+        advert_ids: list[int],
+        enabled: bool,
+        carry_over_enabled: bool | None = None,
+        daily_limit: int | None = None,
+    ) -> V0PutDailyLimitsResponse:
+        """Настройка дневных лимитов кампаний
+
+        :param advert_ids: ID кампаний
+        :param enabled: Включить лимит:   - `true` — да   - `false` — нет
+        :param carry_over_enabled: Переносить неиспользованный остаток лимита на следующий день:   - `true`
+            — да   - `false` — нет  Параметр обязателен при `"enabled": true`
+        :param daily_limit: Сумма дневного лимита. Параметр обязателен при `"enabled": true`. …
+        """
+        return await SetAdvertDailyLimit(
+            advert_ids=advert_ids,
+            enabled=enabled,
+            carry_over_enabled=carry_over_enabled,
+            daily_limit=daily_limit,
+        ).emit(self._api)
+
     async def set_advert_normquery_bid(
         self, *, bids: list[V1SetNormQueryBidsRequestItem]
     ) -> V1SetNormQueryBidsResponse:
-        """Установить ставки для поисковых кластеров в валюте аккаунта продавца
+        """Установить ставки для поисковых кластеров в валюте профиля продавца
 
         :param bids: Не более 100 элементов
         """

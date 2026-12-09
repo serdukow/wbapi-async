@@ -77,13 +77,13 @@ class Analytics:
 
     Узнать больше об аналитике и данных можно в справочном центре
 
-    В разделе описаны методы получения:
-      1. Воронки продаж
-      2. Ленты заказов
-      3. Поисковых запросов по вашим товарам
-      4. Истории остатков
-      5. Оценки товара
-      6. Аналитики продавца в формате CSV
+    С помощью методов этого раздела вы можете получить данные:
+      - воронки продаж
+      - ленты заказов
+      - поисковых запросов по вашим товарам
+      - истории остатков
+      - оценки товара
+      - аналитики продавца в формате CSV
     """
 
     __slots__ = ("_api",)
@@ -95,9 +95,7 @@ class Analytics:
         """Создать отчёт"""
         return await CreateNmReportDownload(body=body).emit(self._api)
 
-    async def create_nm_report_downloads_retry(
-        self, *, download_id: str | None = None
-    ) -> NmReportRetryReportResponse:
+    async def create_nm_report_downloads_retry(self, *, download_id: str) -> NmReportRetryReportResponse:
         """Сгенерировать отчёт повторно
 
         :param download_id: ID отчёта

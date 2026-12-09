@@ -14,7 +14,9 @@ class ModelsBox(WBModel):
     barcodes: list[ModelsGoodInBox] | None = _field(default=None)
     """Список упакованных товаров"""
     package_code: str | None = _field(default=None, name="packageCode")
-    """Штрих-код упаковки"""
+    """Закодированное значение стикера упаковки"""
+    package_id: str | None = _field(default=None, name="packageId")
+    """ID стикера упаковки"""
     quantity: int | None = _field(default=None)
     """Суммарное количество товара в упаковке, шт"""
 
@@ -28,6 +30,101 @@ class ModelsDateFilterRequest(WBModel):
     """Тип дат:   - `factDate` — дата фактической отгрузки поставки   - `createDate` — дата
     создания поставки   - `supplyDate` — плановая дата отгрузки поставки …
     """
+
+
+class ModelsDiscrepancyResponseItem(WBModel):
+    actual_amount: int | None = _field(default=None, name="actualAmount")
+    """Фактическое количество товара"""
+    actual_sku: str | None = _field(default=None, name="actualSku")
+    """Фактический баркод"""
+    declared_amount: int | None = _field(default=None, name="declaredAmount")
+    """Количество товара, заявленное при формировании поставки"""
+    declared_sku: str | None = _field(default=None, name="declaredSku")
+    """Баркод, заявленный при формировании поставки"""
+    discrepancy_quantity: int | None = _field(default=None, name="discrepancyQuantity")
+    """Разница между заявленным и фактическим количеством товара"""
+    discrepancy_type: str | None = _field(default=None, name="discrepancyType")
+    """Тип расхождения в целом по коробу:  - `surplus` — товара в коробе больше заявленного  -
+    `shortage` — товара в коробе меньше заявленного …
+    """
+    sku_scans: list[ModelsItemScans] | None = _field(default=None, name="skuScans")
+    """Результаты сканирования товаров"""
+
+
+class ModelsDraftAddItemsErrorResponse(WBModel):
+    results: list[ModelsDraftAddItemsResultItem] | None = _field(default=None)
+    """Список невалидных баркодов с ошибками"""
+
+
+class ModelsDraftAddItemsResultItem(WBModel):
+    error: ModelsDraftAddItemsResultItemError | None = _field(default=None)
+    """Детали ошибки"""
+    sku: str | None = _field(default=None)
+    """Баркод"""
+
+
+class ModelsDraftAddItemsResultItemError(WBModel):
+    detail: str | None = _field(default=None)
+    """Детали ошибки"""
+    title: str | None = _field(default=None)
+    """Заголовок ошибки"""
+
+
+class ModelsDraftAdditemsRequest(WBModel):
+    items: list[ModelsItem] | None = _field(default=None)
+    """Список товаров"""
+
+
+class ModelsDraftCreateResponse(WBModel):
+    draft_id: str | None = _field(default=None, name="draftId")
+    """ID черновика"""
+
+
+class ModelsDraftDeleteItemsErrorResponse(WBModel):
+    results: list[Any] | None = _field(default=None)
+
+
+class ModelsDraftDeleteitemsRequest(WBModel):
+    skus: list[str] | None = _field(default=None)
+    """Список баркодов"""
+
+
+class ModelsDraftItem(WBModel):
+    created_at: str | None = _field(default=None, name="createdAt")
+    """Дата и время создания черновика"""
+    draft_id: str | None = _field(default=None, name="draftId")
+    """ID черновика"""
+    item_quantity: int | None = _field(default=None, name="itemQuantity")
+    """Количество единиц товара"""
+    phone: str | None = _field(default=None)
+    """Телефон пользователя, создавшего черновик"""
+    sku_quantity: int | None = _field(default=None, name="skuQuantity")
+    """Количество баркодов"""
+    updated_at: str | None = _field(default=None, name="updatedAt")
+    """Дата и время последнего обновления черновика"""
+
+
+class ModelsDraftItemItem(WBModel):
+    brand_name: str | None = _field(default=None, name="brandName")
+    """Бренд"""
+    color: str | None = _field(default=None)
+    """Цвет товара"""
+    img_src: str | None = _field(default=None, name="imgSrc")
+    """Ссылка на изображение товара"""
+    nm_id: int | None = _field(default=None, name="nmId")
+    """Артикул WB"""
+    quantity: int | None = _field(default=None)
+    """Количество единиц товара"""
+    sku: str | None = _field(default=None)
+    """Баркод"""
+    subject_name: str | None = _field(default=None, name="subjectName")
+    """Предмет"""
+    tech_size: str | None = _field(default=None, name="techSize")
+    """Размер товара"""
+    title: str | None = _field(default=None)
+    """Название товара"""
+    vendor_code: str | None = _field(default=None, name="vendorCode")
+    """Артикул продавца"""
 
 
 class ModelsGood(WBModel):
@@ -51,6 +148,10 @@ class ModelsGoodInSupply(WBModel):
     """Баркод товара"""
     color: str | None = _field(default=None)
     """Цвет товара"""
+    corrected_quantity: int | None = _field(default=None, name="correctedQuantity")
+    """Количество товара по Акту корректировки, которое не входит в `acceptedQuantity`.
+    Возвращается, если по товару есть расхождения, зафиксированные при приёмке
+    """
     need_kiz: bool | None = _field(default=None, name="needKiz")
     """Нужен ли код маркировки Честного знака для этого товара:   - `false` — не нужен   - `true` —
     нужен
@@ -73,6 +174,57 @@ class ModelsGoodInSupply(WBModel):
     """Количество товара на раскладке, шт"""
     vendor_code: str | None = _field(default=None, name="vendorCode")
     """Артикул продавца"""
+
+
+class ModelsItem(WBModel):
+    quantity: int | None = _field(default=None)
+    """Количество единиц товара"""
+    sku: str | None = _field(default=None)
+    """Баркод из карточки товара"""
+
+
+class ModelsItemDiscrepancyResponse(WBModel):
+    items: list[ModelsDiscrepancyResponseItem] | None = _field(default=None)
+    """Товары поставки"""
+    package_code: str | None = _field(default=None, name="packageCode")
+    """ID упаковки"""
+    video_starts_at: str | None = _field(default=None, name="videoStartsAt")
+    """Дата и время видеофиксации расхождений в процессе приемки"""
+    video_unavailable: bool | None = _field(default=None, name="videoUnavailable")
+    """Доступность видео:    - `false` — видео доступно    - `true` — видео недоступно"""
+    video_url: str | None = _field(default=None, name="videoUrl")
+    """Видео фиксации расхождений в процессе приёмки"""
+
+
+class ModelsItemScans(WBModel):
+    actual_sku: str | None = _field(default=None, name="actualSku")
+    """Фактический баркод"""
+    declared_sku: str | None = _field(default=None, name="declaredSku")
+    """Баркод, заявленный при формировании поставки"""
+    discrepancy_label: str | None = _field(default=None, name="discrepancyLabel")
+    """Тип расхождения товара:  - `surplus` — товара больше, чем заявлено  - `shortage` — товара
+    меньше, чем заявлено …
+    """
+    scan_id: int | None = _field(default=None, name="scanId")
+    """ID сканирования"""
+    scan_time: str | None = _field(default=None, name="scanTime")
+    """Дата и время сканирования"""
+
+
+class ModelsListDraftItemsResponse(WBModel):
+    item_quantity: int | None = _field(default=None, name="itemQuantity")
+    """Количество единиц товара"""
+    items: list[ModelsDraftItemItem] | None = _field(default=None)
+    """Список товаров"""
+    sku_quantity: int | None = _field(default=None, name="skuQuantity")
+    """Количество баркодов"""
+
+
+class ModelsListDraftsResponse(WBModel):
+    drafts: list[ModelsDraftItem] | None = _field(default=None)
+    """Список черновиков"""
+    total: int | None = _field(default=None)
+    """Общее количество черновиков"""
 
 
 class ModelsOptionsResultModel(WBModel):
@@ -165,12 +317,20 @@ class ModelsSupplyDetails(WBModel):
     """ID типа поставки:   - `0` — Без коробов (виртуальная поставка)   - `1` и `2` — Короба   -
     `5` — Монопаллеты   - `6` — Суперсейф
     """
+    corrected_quantity: int | None = _field(default=None, name="correctedQuantity")
+    """Количество товаров по Акту корректировки, которое не входит в `acceptedQuantity`.
+    Возвращается, если есть расхождения, зафиксированные при приёмке поставки
+    """
     create_date: str | None = _field(default=None, name="createDate")
     """Дата и время создания поставки"""
     delivery_coef: str | None = _field(default=None, name="deliveryCoef")
     """Коэффициент логистики"""
     depersonalized_quantity: int | None = _field(default=None, name="depersonalizedQuantity")
     """Количество обезличенного товара, шт"""
+    discrepancies: int | None = _field(default=None)
+    """Расхождения между заявленным и фактическим количеством товара в поставке.  Только при
+    `"statusID":5`
+    """
     fact_date: str | None = _field(default=None, name="factDate")
     """Дата фактической отгрузки поставки"""
     is_box_on_pallet: bool | None = _field(default=None, name="isBoxOnPallet")

@@ -34,8 +34,9 @@ from .models import (
     UpdateAuctionNmsNmsItem,
     UpdateAuctionNmsResponse,
     UpdateAuctionPlacementPlacementsItem,
-    V0BidsRecommendationsCpmResponse,
+    V0BidsRecommendationsCpmResponse1,
     V0DeleteNormQueryBidsRequestItem,
+    V0GetDailyLimitsResponse,
     V0GetNormQueryBidsRequestItem,
     V0GetNormQueryBidsResponse,
     V0GetNormQueryListRequestItem,
@@ -43,11 +44,16 @@ from .models import (
     V0GetNormQueryMinusRequestItem,
     V0GetNormQueryMinusResponse,
     V0GetNormQueryStatsResponse,
+    V0PositionsResponse,
+    V0PutDailyLimitsResponse,
     V0SetNormQueryBidsRequestItem,
     V1GetNormQueryStatsResponse,
     V1SetNormQueryBidsRequestItem,
     V1SetNormQueryBidsResponse,
+    V2BudgetResponse,
     V2GetConfigResponse,
+    V3GetAdvertsResponse,
+    V4FullStatsResponse,
 )
 
 
@@ -100,7 +106,6 @@ class CreateBudgetDeposit(WBMethod[ResponseWithReturn]):
     __query_params__ = {"id_": "id"}
     __scope__ = Scope.PROMOTION
     __host__ = "https://advert-api.wildberries.ru"
-    __sandbox_host__ = "https://advert-api-sandbox.wildberries.ru"
     __rate_limits__ = {
         "personal": (5000, 5),
         "service": (5000, 5),
@@ -129,7 +134,7 @@ class CreateBudgetDeposit(WBMethod[ResponseWithReturn]):
     `false` или не указать параметр вообще — не вернётся.)
     """
     sum: int | None = None
-    """Общая сумма пополнения бюджета в базовых единицах валюты аккаунта продавца"""
+    """Общая сумма пополнения бюджета в базовых единицах валюты профиля продавца"""
     type_: int | None = None
     """Тип источника пополнения: - `0` — Счёт - `1` — Баланс - `3` — Бонусы"""
 
@@ -218,7 +223,6 @@ class CreateRename(WBMethod[None]):
     __returns__ = None
     __scope__ = Scope.PROMOTION
     __host__ = "https://advert-api.wildberries.ru"
-    __sandbox_host__ = "https://advert-api-sandbox.wildberries.ru"
     __rate_limits__ = {
         "personal": (1000, 5),
         "service": (1000, 5),
@@ -244,7 +248,6 @@ class CreateSeacatSaveAd(WBMethod[int]):
     __returns__ = int
     __scope__ = Scope.PROMOTION
     __host__ = "https://advert-api.wildberries.ru"
-    __sandbox_host__ = "https://advert-api-sandbox.wildberries.ru"
     __rate_limits__ = {
         "personal": (60000, 5),
         "service": (60000, 5),
@@ -288,7 +291,6 @@ class CreateSupplierNms(WBMethod[list[CreateSupplierNmsResponseItem]]):
     __returns__ = list[CreateSupplierNmsResponseItem]
     __scope__ = Scope.PROMOTION
     __host__ = "https://advert-api.wildberries.ru"
-    __sandbox_host__ = "https://advert-api-sandbox.wildberries.ru"
     __rate_limits__ = {
         "personal": (60000, 5),
         "service": (60000, 5),
@@ -311,7 +313,6 @@ class DeleteCampaign(WBMethod[None]):
     __query_params__ = {"id_": "id"}
     __scope__ = Scope.PROMOTION
     __host__ = "https://advert-api.wildberries.ru"
-    __sandbox_host__ = "https://advert-api-sandbox.wildberries.ru"
     __rate_limits__ = {
         "personal": (1000, 5),
         "service": (1000, 5),
@@ -400,7 +401,47 @@ class GetAdvertAdverts(WBMethod[GetAdvertsModel]):
     """
 
 
-class GetAdvertBidsRecommendations(WBMethod[V0BidsRecommendationsCpmResponse]):
+class GetAdvertAdvertsV3(WBMethod[V3GetAdvertsResponse]):
+    """Информация о кампаниях
+
+    GET /api/advert/v3/adverts
+    """
+
+    __path__ = "/api/advert/v3/adverts"
+    __http_method__ = "GET"
+    __returns__ = V3GetAdvertsResponse
+    __query_params__ = {
+        "advert_ids": "advertIds",
+        "statuses": "statuses",
+        "next_": "next",
+        "limit": "limit",
+        "payment_type": "paymentType",
+    }
+    __scope__ = Scope.PROMOTION
+    __host__ = "https://advert-api.wildberries.ru"
+    __rate_limits__ = {
+        "personal": (1000, 5),
+        "service": (1000, 5),
+        "basic_secret": (1000, 5),
+        "basic": (3600000, 1),
+    }
+    __paginate__ = "next"
+
+    advert_ids: str | None = None
+    """ID кампаний"""
+    limit: int | None = 50
+    """Количество кампаний в ответе"""
+    next_: str | None = ""
+    """Параметр пагинации"""
+    payment_type: str | None = None
+    """Тип оплаты: - `cpm` — за показы - `cpc` — за клик"""
+    statuses: str | None = None
+    """Статусы кампаний: - `4` — готова к запуску - `7` — кампания завершена - `9` — идут показы -
+    `11` — кампания на паузе
+    """
+
+
+class GetAdvertBidsRecommendations(WBMethod[V0BidsRecommendationsCpmResponse1]):
     """Рекомендуемые ставки для карточек товаров и поисковых кластеров
 
     GET /api/advert/v0/bids/recommendations
@@ -408,7 +449,7 @@ class GetAdvertBidsRecommendations(WBMethod[V0BidsRecommendationsCpmResponse]):
 
     __path__ = "/api/advert/v0/bids/recommendations"
     __http_method__ = "GET"
-    __returns__ = V0BidsRecommendationsCpmResponse
+    __returns__ = V0BidsRecommendationsCpmResponse1
     __query_params__ = {"nm_id": "nmId", "advert_id": "advertId"}
     __scope__ = Scope.PROMOTION
     __host__ = "https://advert-api.wildberries.ru"
@@ -425,6 +466,30 @@ class GetAdvertBidsRecommendations(WBMethod[V0BidsRecommendationsCpmResponse]):
     """Артикул WB"""
 
 
+class GetAdvertBudget(WBMethod[V2BudgetResponse]):
+    """Остатки бюджетов кампаний
+
+    POST /api/advert/v2/budget
+    """
+
+    __path__ = "/api/advert/v2/budget"
+    __http_method__ = "POST"
+    __returns__ = V2BudgetResponse
+    __scope__ = Scope.PROMOTION
+    __host__ = "https://advert-api.wildberries.ru"
+    __rate_limits__ = {
+        "personal": (12000, 4),
+        "service": (12000, 4),
+        "basic_secret": (12000, 4),
+        "basic": (900000, 1),
+    }
+    __body_fields__ = {"advert_ids": "advertIds"}
+    __body_required__ = True
+
+    advert_ids: list[int]
+    """Список ID кампаний"""
+
+
 class GetAdvertConfig(WBMethod[V2GetConfigResponse]):
     """Конфигурационные значения продвижения
 
@@ -437,6 +502,80 @@ class GetAdvertConfig(WBMethod[V2GetConfigResponse]):
     __scope__ = Scope.PROMOTION
     __host__ = "https://advert-api.wildberries.ru"
     __rate_limits__ = {"all": (600000, 10)}
+
+
+class GetAdvertDailyLimits(WBMethod[V0GetDailyLimitsResponse]):
+    """Получить настройки дневных лимитов кампаний
+
+    GET /api/advert/v0/daily-limits
+    """
+
+    __path__ = "/api/advert/v0/daily-limits"
+    __http_method__ = "GET"
+    __returns__ = V0GetDailyLimitsResponse
+    __query_params__ = {"advert_ids": "advertIds"}
+    __scope__ = Scope.PROMOTION
+    __host__ = "https://advert-api.wildberries.ru"
+    __rate_limits__ = {"personal": (60000, 5), "service": (60000, 5)}
+
+    advert_ids: str
+    """ID кампаний, максимум 100. Укажите значения через запятую"""
+
+
+class GetAdvertPositions(WBMethod[V0PositionsResponse]):
+    """Позиции карточек товаров в поисковой выдаче
+
+    GET /api/advert/v0/positions
+    """
+
+    __path__ = "/api/advert/v0/positions"
+    __http_method__ = "GET"
+    __returns__ = V0PositionsResponse
+    __query_params__ = {
+        "advert_ids": "advertIds",
+        "nm_ids": "nmIds",
+        "begin_date": "beginDate",
+        "end_date": "endDate",
+    }
+    __scope__ = Scope.PROMOTION
+    __host__ = "https://advert-api.wildberries.ru"
+    __rate_limits__ = {"personal": (6000, 1), "service": (6000, 1)}
+
+    advert_ids: list[int]
+    """Список ID рекламных кампаний"""
+    begin_date: str
+    """Дата начала интервала"""
+    end_date: str
+    """Дата окончания интервала"""
+    nm_ids: list[int] | None = None
+    """Артикулы WB"""
+
+
+class GetAdvertV4Fullstats(WBMethod[V4FullStatsResponse]):
+    """Плоская статистика кампаний
+
+    GET /api/advert/v4/fullstats
+    """
+
+    __path__ = "/api/advert/v4/fullstats"
+    __http_method__ = "GET"
+    __returns__ = V4FullStatsResponse
+    __query_params__ = {"advert_ids": "advertIds", "begin_date": "beginDate", "end_date": "endDate"}
+    __scope__ = Scope.PROMOTION
+    __host__ = "https://advert-api.wildberries.ru"
+    __rate_limits__ = {
+        "personal": (20000, 1),
+        "service": (20000, 1),
+        "basic_secret": (20000, 1),
+        "basic": (3600000, 1),
+    }
+
+    advert_ids: list[int]
+    """Список ID рекламных кампаний"""
+    begin_date: str
+    """Дата начала интервала"""
+    end_date: str
+    """Дата окончания интервала"""
 
 
 class GetAdverts(WBMethod[list[GetAdvertsResponseItem]]):
@@ -495,7 +634,6 @@ class GetBalance(WBMethod[GetBalanceResponse]):
     __returns__ = GetBalanceResponse
     __scope__ = Scope.PROMOTION
     __host__ = "https://advert-api.wildberries.ru"
-    __sandbox_host__ = "https://advert-api-sandbox.wildberries.ru"
     __rate_limits__ = {
         "personal": (5000, 5),
         "service": (5000, 5),
@@ -786,7 +924,6 @@ class GetPause(WBMethod[None]):
     __query_params__ = {"id_": "id"}
     __scope__ = Scope.PROMOTION
     __host__ = "https://advert-api.wildberries.ru"
-    __sandbox_host__ = "https://advert-api-sandbox.wildberries.ru"
     __rate_limits__ = {
         "personal": (1000, 5),
         "service": (1000, 5),
@@ -810,7 +947,6 @@ class GetPayments(WBMethod[list[GetPaymentsResponseItem]]):
     __query_params__ = {"from_": "from", "to": "to"}
     __scope__ = Scope.PROMOTION
     __host__ = "https://advert-api.wildberries.ru"
-    __sandbox_host__ = "https://advert-api-sandbox.wildberries.ru"
     __rate_limits__ = {
         "personal": (5000, 5),
         "service": (5000, 5),
@@ -835,7 +971,6 @@ class GetPromotionCount(WBMethod[GetPromotionCountResponse]):
     __returns__ = GetPromotionCountResponse
     __scope__ = Scope.PROMOTION
     __host__ = "https://advert-api.wildberries.ru"
-    __sandbox_host__ = "https://advert-api-sandbox.wildberries.ru"
     __rate_limits__ = {
         "personal": (1000, 5),
         "service": (1000, 5),
@@ -856,7 +991,6 @@ class GetStart(WBMethod[None]):
     __query_params__ = {"id_": "id"}
     __scope__ = Scope.PROMOTION
     __host__ = "https://advert-api.wildberries.ru"
-    __sandbox_host__ = "https://advert-api-sandbox.wildberries.ru"
     __rate_limits__ = {
         "personal": (1000, 5),
         "service": (1000, 5),
@@ -902,7 +1036,6 @@ class GetStop(WBMethod[None]):
     __query_params__ = {"id_": "id"}
     __scope__ = Scope.PROMOTION
     __host__ = "https://advert-api.wildberries.ru"
-    __sandbox_host__ = "https://advert-api-sandbox.wildberries.ru"
     __rate_limits__ = {
         "personal": (1000, 5),
         "service": (1000, 5),
@@ -926,7 +1059,6 @@ class GetSupplierSubjects(WBMethod[list[GetSupplierSubjectsResponseItem]]):
     __query_params__ = {"payment_type": "payment_type"}
     __scope__ = Scope.PROMOTION
     __host__ = "https://advert-api.wildberries.ru"
-    __sandbox_host__ = "https://advert-api-sandbox.wildberries.ru"
     __rate_limits__ = {
         "personal": (60000, 5),
         "service": (60000, 5),
@@ -950,7 +1082,6 @@ class GetUpd(WBMethod[list[GetUpdResponseItem]]):
     __query_params__ = {"from_": "from", "to": "to"}
     __scope__ = Scope.PROMOTION
     __host__ = "https://advert-api.wildberries.ru"
-    __sandbox_host__ = "https://advert-api-sandbox.wildberries.ru"
     __rate_limits__ = {
         "personal": (5000, 5),
         "service": (5000, 5),
@@ -964,8 +1095,40 @@ class GetUpd(WBMethod[list[GetUpdResponseItem]]):
     """Конец интервала. (Минимальный интервал 1 день, максимальный 31)"""
 
 
+class SetAdvertDailyLimit(WBMethod[V0PutDailyLimitsResponse]):
+    """Настройка дневных лимитов кампаний
+
+    PUT /api/advert/v0/daily-limits
+    """
+
+    __path__ = "/api/advert/v0/daily-limits"
+    __http_method__ = "PUT"
+    __returns__ = V0PutDailyLimitsResponse
+    __scope__ = Scope.PROMOTION
+    __host__ = "https://advert-api.wildberries.ru"
+    __rate_limits__ = {"personal": (60000, 5), "service": (60000, 5)}
+    __body_fields__ = {
+        "advert_ids": "advertIds",
+        "enabled": "enabled",
+        "daily_limit": "dailyLimit",
+        "carry_over_enabled": "carryOverEnabled",
+    }
+    __body_required__ = True
+
+    advert_ids: list[int]
+    """ID кампаний"""
+    enabled: bool
+    """Включить лимит:   - `true` — да   - `false` — нет"""
+    carry_over_enabled: bool | None = None
+    """Переносить неиспользованный остаток лимита на следующий день:   - `true` — да   - `false` —
+    нет  Параметр обязателен при `"enabled": true`
+    """
+    daily_limit: int | None = None
+    """Сумма дневного лимита. Параметр обязателен при `"enabled": true`. …"""
+
+
 class SetAdvertNormqueryBid(WBMethod[V1SetNormQueryBidsResponse]):
-    """Установить ставки для поисковых кластеров в валюте аккаунта продавца
+    """Установить ставки для поисковых кластеров в валюте профиля продавца
 
     POST /api/advert/v1/normquery/bids
     """

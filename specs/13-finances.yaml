@@ -9,7 +9,10 @@ info:
 
     <div class="api-block">
 
-    Просмотр [баланса](/openapi/financial-reports-and-accounting#tag/balance), [финансовых отчётов](/openapi/financial-reports-and-accounting#tag/financialReports) и [документов](/openapi/financial-reports-and-accounting#tag/documents) продавца.
+    С помощью методов этого раздела вы можете:
+      - посмотреть [баланс](/openapi/documents-and-accounting#tag/balance) продавца
+      - получить [финансовые отчёты](/openapi/documents-and-accounting#tag/financialReports)
+      - работать с [документами](/openapi/documents-and-accounting#tag/documents) продавца
 
     </div>
   x-file-name: finances
@@ -19,12 +22,52 @@ tags:
   - name: Баланс
     x-displayName: Баланс
     description: ''
+    x-tagKey: balance
+    x-description: |
+      <div class="description_auth">
+        Для доступа к методам используйте <a href="./api-information#tag/authorization/Kak-sozdat-personalnyj-bazovyj-ili-testovyj-token">токен</a> для категории <strong>Финансы</strong>
+      </div>
+
+      <div class="description_important">
+        Узнать больше о балансе продавца можно в <a href="https://seller.wildberries.ru/help-center/article/A-225">справочном центре</a>
+      </div>
   - name: Финансовые отчёты
     x-displayName: Финансовые отчёты
     description: ''
+    x-tagKey: financialReports
+    x-description: |+
+      <div class="description_auth">
+        Для доступа к методам используйте <a href="./api-information#tag/authorization/Kak-sozdat-personalnyj-bazovyj-ili-testovyj-token">токен</a> для категории <strong>Финансы</strong>
+      </div>
+
+      <div class="description_important">
+        Узнать больше о финансовых отчётах можно в <a href="https://seller.wildberries.ru/instructions/ru/ru/subcategory/financial-reports">справочном центре</a>
+      </div>
+
+      С помощью методов этого подраздела вы можете получить:
+        - [список](./documents-and-accounting#tag/financialReports/operation/postV1SalesReportsList) отчётов реализации и детализаций к отчётам по [ID](./documents-and-accounting#tag/financialReports/operation/postV1SalesReportsDetailedReportId) и за [период](./documents-and-accounting#tag/financialReports/operation/postV1SalesReportsDetailed)
+        - [список](./documents-and-accounting#tag/financialReports/operation/postV1AcquiringList) отчётов об издержках на приём платежей и детализаций к отчётам по [ID](./documents-and-accounting#tag/financialReports/operation/postV1AcquiringDetailedReportId) и за [период](./documents-and-accounting#tag/financialReports/operation/postV1AcquiringDetailed). Доступно только для продавцов из России
+
+
+      <div class="description_important">
+        Вы можете выгрузить данные в <a href="/knowledge-base/articles/019d49a4-650c-7b04-9596-ba441936f9d3">Google Таблицы</a>
+      </div>
+
   - name: Документы
     x-displayName: Документы
     description: ''
+    x-tagKey: documents
+    x-description: |
+      <div class="description_auth">
+        Для доступа к методам используйте <a href="./api-information#tag/authorization/Kak-sozdat-personalnyj-bazovyj-ili-testovyj-token">токен</a> для категории <strong>Документы</strong>
+      </div>
+
+      С помощью методов этого подраздела вы можете получить [документы продавца](https://seller.wildberries.ru/supplementary-agreements) различных категорий: акты, бухгалтерские отчёты, оферты, письма, списки товаров, УКД, УПД, уведомления.
+      <br><br>
+      С помощью методов этого подраздела вы можете:
+        - получить [категории документов](./documents-and-accounting#tag/documents/operation/getV1DocumentsCategories)
+        - получить [список документов продавца](./documents-and-accounting#tag/documents/operation/getV1DocumentsList), доступных для загрузки
+        - загрузить [один](./documents-and-accounting#tag/documents/operation/getV1DocumentsDownload) или [несколько](./documents-and-accounting#tag/documents/operation/postV1DocumentsDownloadAll) документов из полученного списка
 paths:
   /api/v1/account/balance:
     servers:
@@ -41,7 +84,7 @@ paths:
         <br><br>
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -77,8 +120,11 @@ paths:
           $ref: '#/components/responses/401'
         '402':
           $ref: '#/components/responses/402'
+        '403':
+          $ref: '#/components/responses/403'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: balance
   /api/finance/v1/sales-reports/list:
     servers:
       - url: https://finance-api.wildberries.ru
@@ -98,16 +144,16 @@ paths:
 
         <div class="description_token">
             Метод <a href="/openapi/api-information#tag/authorization/Pravila-ispolzovaniya-tokenov-dostupa-k-API">доступен</a> по
-                <strong>Персональному</strong> токену, 
+                <strong>Персональному</strong> токену,
                 <strong>Сервисному</strong> токену
         </div>
 
         Метод возвращает список отчётов релизации по формату [таблицы отчётов](https://seller.wildberries.ru/suppliers-mutual-settlements).
         <br><br>
-        Данные доступны с 1 января 2025 года.
+        Данные доступны с 29 января 2024 года.
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца:
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -131,13 +177,23 @@ paths:
         '204':
           description: Нет данных
         '400':
-          $ref: '#/components/responses/response400FinancialReports'
+          $ref: '#/components/responses/response400SalesReports'
         '401':
           $ref: '#/components/responses/401'
         '403':
-          $ref: '#/components/responses/403'
+          description: Доступ запрещён
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
+                Response403TokenType:
+                  $ref: '#/components/examples/Response403TokenType'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: financialReports
   /api/finance/v1/sales-reports/detailed/{reportId}:
     servers:
       - url: https://finance-api.wildberries.ru
@@ -157,16 +213,16 @@ paths:
 
         <div class="description_token">
             Метод <a href="/openapi/api-information#tag/authorization/Pravila-ispolzovaniya-tokenov-dostupa-k-API">доступен</a> по
-                <strong>Персональному</strong> токену, 
+                <strong>Персональному</strong> токену,
                 <strong>Сервисному</strong> токену
         </div>
 
         Метод возвращает детализации к [отчётам реализации](https://seller.wildberries.ru/suppliers-mutual-settlements) по ID отчётов.
         <br><br>
-        Данные доступны с 1 января 2025 года.
+        Данные доступны с 29 января 2024 года.
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца:
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -198,15 +254,27 @@ paths:
         '204':
           description: Нет данных
         '400':
-          $ref: '#/components/responses/response400FinancialReports'
+          $ref: '#/components/responses/response400SalesReports'
         '401':
           $ref: '#/components/responses/401'
         '402':
           $ref: '#/components/responses/402'
         '403':
-          $ref: '#/components/responses/403'
+          description: Доступ запрещён
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
+                Response403TokenType:
+                  $ref: '#/components/examples/Response403TokenType'
+        '404':
+          $ref: '#/components/responses/response404SalesReports'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: financialReports
   /api/finance/v1/sales-reports/detailed:
     servers:
       - url: https://finance-api.wildberries.ru
@@ -224,12 +292,14 @@ paths:
         <br><br>
         Данные доступны с 29 января 2024 года.
 
+
         <div class="description_important">
           Вы можете выгрузить данные в <a href="/knowledge-base/articles/019d49a4-650c-7b04-9596-ba441936f9d3">Google Таблицы</a>
         </div>
 
+
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -257,13 +327,16 @@ paths:
         '204':
           description: Нет данных
         '400':
-          $ref: '#/components/responses/response400FinancialReports'
+          $ref: '#/components/responses/response400SalesReports'
         '401':
           $ref: '#/components/responses/401'
         '402':
           $ref: '#/components/responses/402'
+        '403':
+          $ref: '#/components/responses/403'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: financialReports
   /api/finance/v1/acquiring/list:
     servers:
       - url: https://finance-api.wildberries.ru
@@ -283,14 +356,14 @@ paths:
 
         <div class="description_token">
             Метод <a href="/openapi/api-information#tag/authorization/Pravila-ispolzovaniya-tokenov-dostupa-k-API">доступен</a> по
-                <strong>Персональному</strong> токену, 
+                <strong>Персональному</strong> токену,
                 <strong>Сервисному</strong> токену
         </div>
 
         Метод возвращает список отчётов об издержках на приём платежей по формату [таблицы отчётов](https://seller.wildberries.ru/suppliers-mutual-settlements/reports-implementations/acquiring-reports).
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца:
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -314,13 +387,23 @@ paths:
         '204':
           description: Нет данных
         '400':
-          $ref: '#/components/responses/response400FinancialReports'
+          $ref: '#/components/responses/response400AcquiringReports'
         '401':
           $ref: '#/components/responses/401'
         '403':
-          $ref: '#/components/responses/403'
+          description: Доступ запрещён
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
+                Response403TokenType:
+                  $ref: '#/components/examples/Response403TokenType'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: financialReports
   /api/finance/v1/acquiring/detailed/{reportId}:
     servers:
       - url: https://finance-api.wildberries.ru
@@ -340,14 +423,14 @@ paths:
 
         <div class="description_token">
             Метод <a href="/openapi/api-information#tag/authorization/Pravila-ispolzovaniya-tokenov-dostupa-k-API">доступен</a> по
-                <strong>Персональному</strong> токену, 
+                <strong>Персональному</strong> токену,
                 <strong>Сервисному</strong> токену
         </div>
 
         Метод возвращает детализации к [отчётам об издержках на приём платежей](https://seller.wildberries.ru/suppliers-mutual-settlements/reports-implementations/acquiring-reports) по ID отчётов.
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца:
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -379,15 +462,27 @@ paths:
         '204':
           description: Нет данных
         '400':
-          $ref: '#/components/responses/response400FinancialReports'
+          $ref: '#/components/responses/response400AcquiringReports'
         '401':
           $ref: '#/components/responses/401'
         '402':
           $ref: '#/components/responses/402'
         '403':
-          $ref: '#/components/responses/403'
+          description: Доступ запрещён
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
+                Response403TokenType:
+                  $ref: '#/components/examples/Response403TokenType'
+        '404':
+          $ref: '#/components/responses/response404AcquiringReports'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: financialReports
   /api/finance/v1/acquiring/detailed:
     servers:
       - url: https://finance-api.wildberries.ru
@@ -407,14 +502,14 @@ paths:
 
         <div class="description_token">
             Метод <a href="/openapi/api-information#tag/authorization/Pravila-ispolzovaniya-tokenov-dostupa-k-API">доступен</a> по
-                <strong>Персональному</strong> токену, 
+                <strong>Персональному</strong> токену,
                 <strong>Сервисному</strong> токену
         </div>
 
         Метод возвращает детализации к [отчётам об издержках на приём платежей](https://seller.wildberries.ru/suppliers-mutual-settlements/reports-implementations/acquiring-reports) за указанный период.
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца:
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -438,15 +533,25 @@ paths:
         '204':
           description: Нет данных
         '400':
-          $ref: '#/components/responses/response400FinancialReports'
+          $ref: '#/components/responses/response400AcquiringReports'
         '401':
           $ref: '#/components/responses/401'
         '402':
           $ref: '#/components/responses/402'
         '403':
-          $ref: '#/components/responses/403'
+          description: Доступ запрещён
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
+                Response403TokenType:
+                  $ref: '#/components/examples/Response403TokenType'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: financialReports
   /api/v1/documents/categories:
     servers:
       - url: https://documents-api.wildberries.ru
@@ -460,10 +565,10 @@ paths:
         - HeaderApiKey: []
       summary: Категории документов
       description: |
-        Метод возвращает категории документов для получения [списка документов продавца](/openapi/financial-reports-and-accounting#tag/documents/operation/getV1DocumentsList).
+        Метод возвращает категории документов для получения [списка документов продавца](/openapi/documents-and-accounting#tag/documents/operation/getV1DocumentsList).
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -486,8 +591,11 @@ paths:
           $ref: '#/components/responses/401'
         '402':
           $ref: '#/components/responses/402'
+        '403':
+          $ref: '#/components/responses/403'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: documents
   /api/v1/documents/list:
     servers:
       - url: https://documents-api.wildberries.ru
@@ -501,10 +609,10 @@ paths:
         - Документы
       summary: Список документов
       description: |
-        Метод возвращает список документов продавца. Вы можете получить [один](/openapi/financial-reports-and-accounting#tag/documents/operation/getV1DocumentsDownload) или [несколько](/openapi/financial-reports-and-accounting#tag/documents/operation/postV1DocumentsDownloadAll) документов из полученного списка.
+        Метод возвращает список документов продавца. Вы можете получить [один](/openapi/documents-and-accounting#tag/documents/operation/getV1DocumentsDownload) или [несколько](/openapi/documents-and-accounting#tag/documents/operation/postV1DocumentsDownloadAll) документов из полученного списка.
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -565,7 +673,7 @@ paths:
           schema:
             type: string
             example: redeem-notification
-          description: ID [категории документов](./financial-reports-and-accounting#tag/documents/operation/getV1DocumentsCategories) из поля `name`
+          description: ID [категории документов](./documents-and-accounting#tag/documents/operation/getV1DocumentsCategories) из поля `name`
         - in: query
           name: serviceName
           schema:
@@ -600,8 +708,11 @@ paths:
           $ref: '#/components/responses/401'
         '402':
           $ref: '#/components/responses/402'
+        '403':
+          $ref: '#/components/responses/403'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: documents
   /api/v1/documents/download:
     servers:
       - url: https://documents-api.wildberries.ru
@@ -615,10 +726,10 @@ paths:
         - Документы
       summary: Получить документ
       description: |
-        Метод загружает один документ из [списка документов продавца](/openapi/financial-reports-and-accounting#tag/documents/operation/getV1DocumentsList).
+        Метод загружает один документ из [списка документов продавца](/openapi/documents-and-accounting#tag/documents/operation/getV1DocumentsList).
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -656,8 +767,11 @@ paths:
           $ref: '#/components/responses/401'
         '402':
           $ref: '#/components/responses/402'
+        '403':
+          $ref: '#/components/responses/403'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: documents
   /api/v1/documents/download/all:
     servers:
       - url: https://documents-api.wildberries.ru
@@ -671,10 +785,10 @@ paths:
         - Документы
       summary: Получить документы
       description: |
-        Метод загружает несколько документов из [списка документов продавца](/openapi/financial-reports-and-accounting#tag/documents/operation/getV1DocumentsList).
+        Метод загружает несколько документов из [списка документов продавца](/openapi/documents-and-accounting#tag/documents/operation/getV1DocumentsList).
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -708,8 +822,11 @@ paths:
           $ref: '#/components/responses/401'
         '402':
           $ref: '#/components/responses/402'
+        '403':
+          $ref: '#/components/responses/403'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: documents
 components:
   parameters:
     LocaleCat:
@@ -767,11 +884,11 @@ components:
                   name:
                     type: string
                     example: redeem-notification
-                    description: ID категории документа из параметра [запроса](./financial-reports-and-accounting#tag/documents/operation/getV1DocumentsList) `category`
+                    description: ID категории документа из параметра [запроса](./documents-and-accounting#tag/documents/operation/getV1DocumentsList) `category`
                   title:
                     type: string
                     example: Уведомление о выкупе
-                    description: Название категории документа из поля [ответа](./financial-reports-and-accounting#tag/documents/~1api~1v1~1documents~1list/get) `category`
+                    description: Название категории документа из поля [ответа](./documents-and-accounting#tag/documents/operation/getV1DocumentsList) `category`
     GetList:
       properties:
         data:
@@ -794,7 +911,7 @@ components:
                   category:
                     type: string
                     example: Уведомление о выкупе
-                    description: Название [категории документов](./financial-reports-and-accounting#tag/documents/operation/getV1DocumentsCategories) из поля ответа `title`
+                    description: Название [категории документов](./documents-and-accounting#tag/documents/operation/getV1DocumentsCategories) из поля ответа `title`
                   extensions:
                     type: array
                     items:
@@ -949,8 +1066,7 @@ components:
           enum:
             - 1
             - 2
-            - 3
-          description: "Тип отчёта:\n  - `1`\_— основной\n  - `2`\_— по\_выкупам\n  - `3` — по выкупам для Грузии\n"
+          description: "Тип отчёта:\n  - `1`\_— основной\n  - `2`\_— по\_выкупам\n"
           example: 1
         retailAmountSum:
           type: string
@@ -966,7 +1082,7 @@ components:
           example: 0
         deliveryServiceSum:
           type: string
-          description: Стоимость логистики
+          description: Стоимость доставки
           example: '2558.47'
         paidStorageSum:
           type: string
@@ -978,7 +1094,7 @@ components:
           example: '243.81'
         deductionSum:
           type: string
-          description: Прочие удержания и выплаты
+          description: Прочие удержания/выплаты
           example: '150'
         penaltySum:
           type: string
@@ -986,11 +1102,11 @@ components:
           example: '1457.61'
         additionalPaymentSum:
           type: string
-          description: Корректировка Вознаграждения Вайлдберриз (ВВ)
+          description: Корректировка Вознаграждения Wildberries (ВВ)
           example: '9509.71'
         cashbackAmountSum:
           type: string
-          description: Сумма, удержанная за начисленные баллы программы лояльности
+          description: Сумма баллов, удержанных по программе лояльности
           example: '2'
         cashbackDiscountSum:
           type: string
@@ -1031,7 +1147,7 @@ components:
           example:
             - rrdId
             - nmId
-            - docTypeName
+            - currency
             - retailAmount
             - acquiringFee
             - srid
@@ -1185,6 +1301,9 @@ components:
         - b2bCustomerTin
         - paidWithSocialCertificate
         - warehouseLogisticsCoeff
+        - buyerTaxRegistrationReasonCode
+        - utdUcdNumber
+        - utdUcdDate
         - orderUid
         - srid
       properties:
@@ -1217,8 +1336,7 @@ components:
           enum:
             - 1
             - 2
-            - 3
-          description: "Тип отчёта:\n  - `1`\_— основной\n  - `2`\_— по\_выкупам\n  - `3` — по выкупам для Грузии\n"
+          description: "Тип отчёта:\n  - `1`\_— основной\n  - `2`\_— по\_выкупам\n"
           example: 1
         rrdId:
           example: 1232610467
@@ -1285,7 +1403,7 @@ components:
         retailAmount:
           example: '367'
           type: string
-          description: Вайлдберриз реализовал Товар (Пр)
+          description: Wildberries реализовал Товар (Пр)
         salePercent:
           example: 0
           type: integer
@@ -1346,8 +1464,8 @@ components:
           type: number
           description: Итоговая согласованная скидка, %
         sellerPromo:
-          example: '0'
-          type: string
+          example: 0
+          type: number
           description: Промокод, %
         spp:
           example: 25.31
@@ -1382,27 +1500,27 @@ components:
         acquiringFee:
           example: '14.89'
           type: string
-          description: Компенсация платёжных услуг/Комиссия за интеграцию платёжных сервисов
+          description: Компенсация платёжных услуг/комиссия за интеграцию платёжных сервисов
         acquiringPercent:
           example: 4.06
           type: number
-          description: Размер компенсации платёжных услуг/Комиссии за интеграцию платёжных сервисов, %
+          description: Размер компенсации платёжных услуг/комиссии за интеграцию платёжных сервисов
         paymentProcessing:
           example: Комиссия за организацию платежа с НДС
           type: string
-          description: 'Тип платежа: компенсация платёжных услуг/Комиссия за интеграцию платёжных сервисов'
+          description: 'Тип платежа: компенсация платёжных услуг/комиссия за интеграцию платёжных сервисов'
         acquiringBank:
-          example: Тинькофф
+          example: Вайлдберриз Банк
           type: string
           description: Наименование банка-эквайера
         vw:
           example: '22.25'
           type: string
-          description: Вознаграждение Вайлдберриз (ВВ), без НДС
+          description: Вознаграждение Wildberries (ВВ), без НДС
         vwNds:
           example: '4.45'
           type: string
-          description: НДС с вознаграждения Вайлдберриз
+          description: НДС с вознаграждения Wildberries
         ppvzOfficeName:
           example: Москва Москва Очаковское шоссе 6к2
           type: string
@@ -1426,7 +1544,7 @@ components:
         bonusTypeName:
           example: Штраф МП. Невыполненный заказ (отмена клиентом после недовоза)
           type: string
-          description: Виды логистики, штрафов и корректировок ВВ
+          description: Виды доставок, штрафов и корректировок ВВ
         stickerId:
           example: '1964038895'
           type: string
@@ -1446,11 +1564,11 @@ components:
         additionalPayment:
           example: '0'
           type: string
-          description: Корректировка Вознаграждения Вайлдберриз (ВВ)
+          description: Корректировка Вознаграждения Wildberries (ВВ)
         rebillLogisticCost:
           example: '1.349'
           type: string
-          description: Возмещение издержек по перевозке/по складским операциям с товаром
+          description: Возмещение издержек по перемещению и операционной обработке товара
         rebillLogisticOrg:
           example: ИП Иванов Иван Иванович(123456789012)
           type: string
@@ -1473,7 +1591,7 @@ components:
           example: 2816993144
         kiz:
           type: string
-          description: Код маркировки [Честного знака](https://честныйзнак.рф/)
+          description: Код маркировки [Честного знака](https://честныйзнак.рф)
           example: "0102900000376311210G2CIS?ehge)S\x1D91002A\x1D92F9Qof4FDo/31Icm14kmtuVYQzLypxm3HWkC1vQ/+pVVjm1dNAth1laFMoAGn7yEMWlTjxIe7lQnJqZ7TRZhlHQ=="
         isB2b:
           type: boolean
@@ -1493,7 +1611,7 @@ components:
           example: 1
         cashbackAmount:
           type: string
-          description: Сумма, удержанная за начисленные баллы программы лояльности
+          description: Сумма баллов, удержанных по программе лояльности
           example: '2'
         cashbackDiscount:
           type: string
@@ -1561,8 +1679,21 @@ components:
           example: false
         warehouseLogisticsCoeff:
           type: number
-          description: Коэффициент логистики
+          description: Коэффициент доставки
           example: 0
+        buyerTaxRegistrationReasonCode:
+          type: string
+          description: КПП B2B-покупателя
+          example: '7701123301'
+        utdUcdNumber:
+          type: string
+          description: Номер УПД или УКД
+          example: '12356856523'
+        utdUcdDate:
+          type: string
+          format: date
+          description: Дата УПД или УКД
+          example: '2026-10-12'
         orderUid:
           type: string
           description: |
@@ -1572,7 +1703,7 @@ components:
           example: 0f1c3999172603062979867564654dac5b702849
           type: string
           description: |
-            ID заказа.<br>В ответах методов сборочных заданий [FBS](./orders-fbs#tag/Sborochnye-zadaniya-FBS), [DBW](./orders-dbw#tag/dbwAssemblyOrders), [DBS](./orders-dbs#tag/dbsAssemblyOrders) и [Самовывоз](./in-store-pickup#tag/inStorePickupAssemblyOrders) `srid` равен `rid`
+            ID заказа.<br>В ответах методов сборочных заданий [FBS](./orders-fbs#tag/fbsAssemblyOrders), [DBW](./orders-dbw#tag/dbwAssemblyOrders), [DBS](./dbs#tag/dbsAssemblyOrders) и [Самовывоз](./in-store-pickup#tag/inStorePickupAssemblyOrders) `srid` равен `rid`
     AcquiringReportListReq:
       type: object
       description: Параметры запроса
@@ -1702,7 +1833,7 @@ components:
           example:
             - rrdId
             - nmId
-            - docTypeName
+            - documentType
             - retailAmount
             - acquiringFee
             - srid
@@ -1714,7 +1845,7 @@ components:
         - currency
         - rrdId
         - nmId
-        - docTypeName
+        - documentType
         - retailAmount
         - saleDate
         - acqDate
@@ -1742,7 +1873,7 @@ components:
           type: string
           description: Дата операции
         acquiringBank:
-          example: Тинькофф
+          example: Вайлдберриз Банк
           type: string
           description: Наименование банка-эквайера
         tin:
@@ -1761,8 +1892,8 @@ components:
           example: D0.r3f80c3eec6f845c6840128b4c19986f9.0.0
           type: string
           description: |
-            ID заказа.<br>В ответах методов сборочных заданий [FBS](./orders-fbs#tag/Sborochnye-zadaniya-FBS), [DBW](./orders-dbw#tag/dbwAssemblyOrders), [DBS](./orders-dbs#tag/dbsAssemblyOrders) и [Самовывоз](./in-store-pickup#tag/inStorePickupAssemblyOrders) `srid` равен `rid`
-        docTypeName:
+            ID заказа.<br>В ответах методов сборочных заданий [FBS](./orders-fbs#tag/fbsAssemblyOrders), [DBW](./orders-dbw#tag/dbwAssemblyOrders), [DBS](./dbs#tag/dbsAssemblyOrders) и [Самовывоз](./in-store-pickup#tag/inStorePickupAssemblyOrders) `srid` равен `rid`
+        documentType:
           example: Продажа
           type: string
           description: Тип документа
@@ -1773,7 +1904,7 @@ components:
         retailAmount:
           example: '367'
           type: string
-          description: Вайлдберриз реализовал Товар (Пр)
+          description: Wildberries реализовал Товар (Пр)
         acquiringFee:
           example: '14.89'
           type: string
@@ -1798,6 +1929,42 @@ components:
           type: string
           description: Валюта отчёта
           example: RUB
+    Response4XX:
+      type: object
+      required:
+        - title
+        - detail
+        - requestId
+        - origin
+        - status
+        - statusText
+        - timestamp
+      properties:
+        title:
+          type: string
+          description: Заголовок ошибки
+        detail:
+          type: string
+          description: Детали ошибки
+        code:
+          type: string
+          description: Внутренний код ошибки
+        requestId:
+          type: string
+          description: ID запроса
+        origin:
+          type: string
+          description: ID внутреннего сервиса WB
+        status:
+          type: number
+          description: HTTP статус-код
+        statusText:
+          type: string
+          description: Расшифровка HTTP статус-кода
+        timestamp:
+          type: string
+          format: date-time
+          description: Дата и время запроса
   responses:
     '401':
       description: Не авторизован
@@ -1836,7 +2003,7 @@ components:
             detail: 'token problem; token is malformed: could not base64 decode signature: illegal base64 data at input byte 84'
             code: 07e4668e--a53a3d31f8b0-[UK-oWaVDUqNrKG]; 03bce=277; 84bd353bf-75
             requestId: 7b80742415072fe8b6b7f7761f1d1211
-            origin: s2s-api-auth-catalog
+            origin: ag-marketplace
             status: 401
             statusText: Unauthorized
             timestamp: '2024-09-30T06:52:38Z'
@@ -1888,15 +2055,17 @@ components:
                 type: string
                 format: date-time
                 description: Дата и время запроса
-          example:
-            title: forbidden
-            detail: base token is not allowed
-            code: base token is not allowed for this path
-            requestId: 722199b2e15bbca48cc1d488a7989976
-            origin: s2s-finance
-            status: 403
-            statusText: Forbidden
-            timestamp: '2026-05-25T02:47:09Z'
+          examples:
+            Response403TokenCategory:
+              value:
+                status: 403
+                statusText: Forbidden
+                title: Forbidden
+                detail: scope is not allowed for this resource
+                requestId: 2dbf6fc9-bad8-4ef9-a058-c938a8553ba5
+                origin: ag-marketplace
+                timestamp: '2026-09-03T13:55:15Z'
+              description: Неверная категория токена
     '429':
       description: Слишком много запросов
       content:
@@ -1934,15 +2103,21 @@ components:
             detail: limited by c122a060-a7fb-4bb4-abb0-32fd4e18d489
             code: 07e4668e-ac2242c5c8c5-[UK-4dx7JUdskGZ]
             requestId: 9d3c02cc698f8b041c661a7c28bed293
-            origin: s2s-api-auth-catalog
+            origin: ag-marketplace
             status: 429
             statusText: Too Many Requests
             timestamp: '2024-09-30T06:52:38Z'
-    response400FinancialReports:
+    response400SalesReports:
       description: Неправильный запрос
       content:
         application/problem+json:
           schema:
+            required:
+              - status
+              - title
+              - detail
+              - requestId
+              - origin
             type: object
             properties:
               status:
@@ -1952,15 +2127,114 @@ components:
               title:
                 type: string
                 description: Заголовок ошибки
-                example: GetReportDetailByPeriodNB decode error
+                example: GetReportDetailByPeriodNBAndNNB decode error
               detail:
                 type: string
                 description: Детали ошибки
-                example: 'GetReportDetailByPeriodNB decode error: missing dateTo params'
+                example: 'GetReportDetailByPeriodNBAndNNB decode error: Key: ''FinancialDetailedByPeriodRequestV4.DateTo'' Error:Field validation for ''DateTo'' failed on the ''required'' tag'
               requestId:
                 type: string
                 description: ID запроса
                 example: b065c204-c5f7-431b-b12c-d4c2cc6347ec
+              origin:
+                type: string
+                description: ID внутреннего сервиса WB
+                example: open-api-finreports
+    response400AcquiringReports:
+      description: Неправильный запрос
+      content:
+        application/problem+json:
+          schema:
+            required:
+              - status
+              - title
+              - detail
+              - requestId
+              - origin
+            type: object
+            properties:
+              status:
+                type: integer
+                description: HTTP статус-код
+                example: 400
+              title:
+                type: string
+                description: Заголовок ошибки
+                example: GetAcquiringGeneralReport decode error
+              detail:
+                type: string
+                description: Детали ошибки
+                example: 'GetAcquiringGeneralReport decode error: Key: ''AcquiringGeneralReportRequestV2.DateTo'' Error:Field validation for ''DateTo'' failed on the ''required'' tag'
+              requestId:
+                type: string
+                description: ID запроса
+                example: 4950c661-9056-4baa-a0ed-c7e498c4a557
+              origin:
+                type: string
+                description: ID внутреннего сервиса WB
+                example: open-api-finreports
+    response404SalesReports:
+      description: Не найдено
+      content:
+        application/problem+json:
+          schema:
+            required:
+              - status
+              - title
+              - detail
+              - requestId
+              - origin
+            type: object
+            properties:
+              status:
+                type: integer
+                description: HTTP статус-код
+                example: 404
+              title:
+                type: string
+                description: Заголовок ошибки
+                example: GetDetailsByReportID error
+              detail:
+                type: string
+                description: Детали ошибки
+                example: 'GetDetailsByReportID error: generate meta key: get report data: report id not found'
+              requestId:
+                type: string
+                description: ID запроса
+                example: 4565feab-860b-493c-ad8d-6eda4d1902db
+              origin:
+                type: string
+                description: ID внутреннего сервиса WB
+                example: open-api-finreports
+    response404AcquiringReports:
+      description: Не найдено
+      content:
+        application/problem+json:
+          schema:
+            required:
+              - status
+              - title
+              - detail
+              - requestId
+              - origin
+            type: object
+            properties:
+              status:
+                type: integer
+                description: HTTP статус-код
+                example: 404
+              title:
+                type: string
+                description: Заголовок ошибки
+                example: GetAcquiringReportByReportID usecase error
+              detail:
+                type: string
+                description: Детали ошибки
+                example: 'GetAcquiringReportByReportID usecase error: generate meta key: get report data: report id not found'
+              requestId:
+                type: string
+                description: ID запроса
+                example: b8c4a3db-2860-4df6-99dc-10602ddbc003
               origin:
                 type: string
                 description: ID внутреннего сервиса WB
@@ -2076,3 +2350,25 @@ components:
       type: apiKey
       name: Authorization
       in: header
+  examples:
+    Response403TokenCategory:
+      value:
+        status: 403
+        statusText: Forbidden
+        title: Forbidden
+        detail: scope is not allowed for this resource
+        requestId: 2dbf6fc9-bad8-4ef9-a058-c938a8553ba5
+        origin: ag-marketplace
+        timestamp: '2026-09-03T13:55:15Z'
+      description: Неверная категория токена
+    Response403TokenType:
+      value:
+        title: forbidden
+        detail: base token is not allowed
+        code: base token is not allowed for this path
+        requestId: 722199b2e15bbca48cc1d488a7989976
+        origin: ag-marketplace
+        status: 403
+        statusText: Forbidden
+        timestamp: '2026-05-25T02:47:09Z'
+      description: Неверный тип токена

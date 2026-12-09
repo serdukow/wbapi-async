@@ -81,7 +81,7 @@ class AcquiringReportsDetailedRes(WBModel):
     """Сумма НДС"""
     currency: str | None = _field(default=None)
     """Валюта отчёта"""
-    doc_type_name: str | None = _field(default=None, name="docTypeName")
+    document_type: str | None = _field(default=None, name="documentType")
     """Тип документа"""
     invoice_date: str | None = _field(default=None, name="invoiceDate")
     """Дата счёта-фактуры"""
@@ -92,7 +92,7 @@ class AcquiringReportsDetailedRes(WBModel):
     report_id: int | None = _field(default=None, name="reportId")
     """ID отчёта"""
     retail_amount: str | None = _field(default=None, name="retailAmount")
-    """Вайлдберриз реализовал Товар (Пр)"""
+    """Wildberries реализовал Товар (Пр)"""
     rrd_id: int | None = _field(default=None, name="rrdId")
     """ID строки"""
     sale_date: str | None = _field(default=None, name="saleDate")
@@ -239,13 +239,13 @@ class SalesReportListRes(WBModel):
     """Список отчётов реализации"""
 
     additional_payment_sum: str | None = _field(default=None, name="additionalPaymentSum")
-    """Корректировка Вознаграждения Вайлдберриз (ВВ)"""
+    """Корректировка Вознаграждения Wildberries (ВВ)"""
     avg_sale_percent: float | None = _field(default=None, name="avgSalePercent")
     """Согласованная скидка, %"""
     bank_payment_sum: str | None = _field(default=None, name="bankPaymentSum")
     """Итого к оплате"""
     cashback_amount_sum: str | None = _field(default=None, name="cashbackAmountSum")
-    """Сумма, удержанная за начисленные баллы программы лояльности"""
+    """Сумма баллов, удержанных по программе лояльности"""
     cashback_commission_change_sum: str | None = _field(default=None, name="cashbackCommissionChangeSum")
     """Стоимость участия в программе лояльности"""
     cashback_discount_sum: str | None = _field(default=None, name="cashbackDiscountSum")
@@ -259,9 +259,9 @@ class SalesReportListRes(WBModel):
     date_to: str | None = _field(default=None, name="dateTo")
     """Дата конца отчётного периода"""
     deduction_sum: str | None = _field(default=None, name="deductionSum")
-    """Прочие удержания и выплаты"""
+    """Прочие удержания/выплаты"""
     delivery_service_sum: str | None = _field(default=None, name="deliveryServiceSum")
-    """Стоимость логистики"""
+    """Стоимость доставки"""
     for_pay_sum: str | None = _field(default=None, name="forPaySum")
     """К перечислению за товар"""
     paid_acceptance_sum: str | None = _field(default=None, name="paidAcceptanceSum")
@@ -275,7 +275,7 @@ class SalesReportListRes(WBModel):
     report_id: int | None = _field(default=None, name="reportId")
     """ID отчёта"""
     report_type: int | None = _field(default=None, name="reportType")
-    """Тип отчёта:   - `1` — основной   - `2` — по выкупам   - `3` — по выкупам для Грузии"""
+    """Тип отчёта:   - `1` — основной   - `2` — по выкупам"""
     retail_amount_sum: str | None = _field(default=None, name="retailAmountSum")
     """Продажа"""
     seller_finance_name: str | None = _field(default=None, name="sellerFinanceName")
@@ -312,11 +312,11 @@ class SalesReportsDetailedRes(WBModel):
     acquiring_bank: str | None = _field(default=None, name="acquiringBank")
     """Наименование банка-эквайера"""
     acquiring_fee: str | None = _field(default=None, name="acquiringFee")
-    """Компенсация платёжных услуг/Комиссия за интеграцию платёжных сервисов"""
+    """Компенсация платёжных услуг/комиссия за интеграцию платёжных сервисов"""
     acquiring_percent: float | None = _field(default=None, name="acquiringPercent")
-    """Размер компенсации платёжных услуг/Комиссии за интеграцию платёжных сервисов, %"""
+    """Размер компенсации платёжных услуг/комиссии за интеграцию платёжных сервисов"""
     additional_payment: str | None = _field(default=None, name="additionalPayment")
-    """Корректировка Вознаграждения Вайлдберриз (ВВ)"""
+    """Корректировка Вознаграждения Wildberries (ВВ)"""
     agency_vat: float | None = _field(default=None, name="agencyVat")
     """Удержание Агентского НДС, %.Только для продавцов из Кыргызстана"""
     article_substitution: str | None = _field(default=None, name="articleSubstitution")
@@ -324,11 +324,15 @@ class SalesReportsDetailedRes(WBModel):
     b2b_customer_tin: str | None = _field(default=None, name="b2bCustomerTin")
     """ИНН B2B-покупателя"""
     bonus_type_name: str | None = _field(default=None, name="bonusTypeName")
-    """Виды логистики, штрафов и корректировок ВВ"""
+    """Виды доставок, штрафов и корректировок ВВ"""
     brand_name: str | None = _field(default=None, name="brandName")
     """Бренд"""
+    buyer_tax_registration_reason_code: str | None = _field(
+        default=None, name="buyerTaxRegistrationReasonCode"
+    )
+    """КПП B2B-покупателя"""
     cashback_amount: str | None = _field(default=None, name="cashbackAmount")
-    """Сумма, удержанная за начисленные баллы программы лояльности"""
+    """Сумма баллов, удержанных по программе лояльности"""
     cashback_commission_change: str | None = _field(default=None, name="cashbackCommissionChange")
     """Стоимость участия в программе лояльности"""
     cashback_discount: str | None = _field(default=None, name="cashbackDiscount")
@@ -404,7 +408,7 @@ class SalesReportsDetailedRes(WBModel):
     paid_with_social_certificate: bool | None = _field(default=None, name="paidWithSocialCertificate")
     """Оплата социальным сертификатом"""
     payment_processing: str | None = _field(default=None, name="paymentProcessing")
-    """Тип платежа: компенсация платёжных услуг/Комиссия за интеграцию платёжных сервисов"""
+    """Тип платежа: компенсация платёжных услуг/комиссия за интеграцию платёжных сервисов"""
     payment_schedule: str | None = _field(default=None, name="paymentSchedule")
     """Разовое изменение срока перечисления денежных средств"""
     penalty: str | None = _field(default=None)
@@ -426,15 +430,15 @@ class SalesReportsDetailedRes(WBModel):
     quantity: int | None = _field(default=None)
     """Количество"""
     rebill_logistic_cost: str | None = _field(default=None, name="rebillLogisticCost")
-    """Возмещение издержек по перевозке/по складским операциям с товаром"""
+    """Возмещение издержек по перемещению и операционной обработке товара"""
     rebill_logistic_org: str | None = _field(default=None, name="rebillLogisticOrg")
     """Организатор перевозки"""
     report_id: int | None = _field(default=None, name="reportId")
     """ID отчёта"""
     report_type: int | None = _field(default=None, name="reportType")
-    """Тип отчёта:   - `1` — основной   - `2` — по выкупам   - `3` — по выкупам для Грузии"""
+    """Тип отчёта:   - `1` — основной   - `2` — по выкупам"""
     retail_amount: str | None = _field(default=None, name="retailAmount")
-    """Вайлдберриз реализовал Товар (Пр)"""
+    """Wildberries реализовал Товар (Пр)"""
     retail_price: str | None = _field(default=None, name="retailPrice")
     """Цена розничная"""
     retail_price_with_disc: str | None = _field(default=None, name="retailPriceWithDisc")
@@ -492,15 +496,19 @@ class SalesReportsDetailedRes(WBModel):
     """Название товара"""
     trbx_id: str | None = _field(default=None, name="trbxId")
     """ID короба для обработки товара"""
+    utd_ucd_date: str | None = _field(default=None, name="utdUcdDate")
+    """Дата УПД или УКД"""
+    utd_ucd_number: str | None = _field(default=None, name="utdUcdNumber")
+    """Номер УПД или УКД"""
     uuid_promocode: str | None = _field(default=None, name="uuidPromocode")
     """ID промокода"""
     vendor_code: str | None = _field(default=None, name="vendorCode")
     """Артикул продавца"""
     vw: str | None = _field(default=None)
-    """Вознаграждение Вайлдберриз (ВВ), без НДС"""
+    """Вознаграждение Wildberries (ВВ), без НДС"""
     vw_nds: str | None = _field(default=None, name="vwNds")
-    """НДС с вознаграждения Вайлдберриз"""
+    """НДС с вознаграждения Wildberries"""
     warehouse_logistics_coeff: float | None = _field(default=None, name="warehouseLogisticsCoeff")
-    """Коэффициент логистики"""
+    """Коэффициент доставки"""
     wibes_discount_percent: float | None = _field(default=None, name="wibesDiscountPercent")
     """Скидка Wibes, %"""

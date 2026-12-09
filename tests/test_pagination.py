@@ -229,3 +229,18 @@ async def test_paginate_and_stream_agree(api: WBApi, recorder: Recorder) -> None
     streamed = [row async for row in api.orders_fbs.iter_get_orders(limit=2, next_=0)]
 
     assert [row.id for row in collected] == [row.id for row in streamed] == [1, 2, 3]
+
+
+async def test_adverts_v3_follows_opaque_next_cursor(api: WBApi, recorder: Recorder) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.path == "/api/advert/v3/adverts"
+        assert request.url.params["statuses"] == "9,11"
+        if "next" not in request.url.params:
+            return httpx.Response(200, json={"adverts": [{"advertId": 123}], "next": "campaign:123"})
+        assert request.url.params["next"] == "campaign:123"
+        return httpx.Response(200, json={"adverts": [{"advertId": 456}], "next": ""})
+
+    recorder.handle(handler)
+    rows = [item async for item in api.promotion.iter_get_advert_adverts_v3(statuses="9,11", next_=None)]
+    assert [item.advert_id for item in rows] == [123, 456]
+    assert recorder.count == 2

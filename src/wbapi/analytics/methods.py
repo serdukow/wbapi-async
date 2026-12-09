@@ -91,7 +91,7 @@ class CreateNmReportDownloadsRetry(WBMethod[NmReportRetryReportResponse]):
     __body_fields__ = {"download_id": "downloadId"}
     __body_required__ = True
 
-    download_id: str | None = None
+    download_id: str
     """ID отчёта"""
 
 

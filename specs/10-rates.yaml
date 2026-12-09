@@ -9,11 +9,11 @@ info:
 
     <div class="api-block">
 
-    В разделе описаны методы получения:
-      1. [Комиссий](/openapi/wb-tariffs#tag/fees)
-      2. [Тарифов на поставку](/openapi/wb-tariffs#tag/supplyRates)
-      3. [Тарифов на остаток](/openapi/wb-tariffs#tag/stockRates)
-      4. [Тарифов на возврат товаров продавцу](/openapi/wb-tariffs#tag/returnCostToSeller)
+    С помощью методов этого раздела вы можете получить:
+      - [комиссии](/openapi/rates#tag/fees)
+      - [тарифы на поставку](/openapi/rates#tag/supplyRates)
+      - [тарифы на остаток](/openapi/rates#tag/stockRates)
+      - [тарифы на возврат товаров продавцу](/openapi/rates#tag/returnCostToSeller)
 
     </div>
   x-file-name: rates
@@ -23,15 +23,49 @@ tags:
   - name: Комиссии
     x-displayName: Комиссии
     description: ''
+    x-tagKey: fees
+    x-description: |
+      <div class="description_auth">
+        Комиссии можно получить с токеном любой <a href="./api-information#tag/authorization/Kategorii-tokenov">категории</a>
+      </div>
+
+      <div class="description_important">
+        Узнать больше о комиссиях можно в <a href="https://seller.wildberries.ru/instructions/ru/ru/material/wildberries-reward-ratio">справочном центре</a>
+      </div>
   - name: Тарифы на поставку
     x-displayName: Тарифы на поставку
     description: ''
+    x-tagKey: supplyRates
+    x-description: |
+      <div class="description_auth">
+        Тарифы на поставку можно получить с токеном любой <a href="./api-information#tag/authorization/Kategorii-tokenov">категории</a>
+      </div>
   - name: Тарифы на остаток
     x-displayName: Тарифы на остаток
     description: ''
+    x-tagKey: stockRates
+    x-description: |
+      <div class="description_auth">
+        Тарифы на остаток можно получить с токеном любой <a href="./api-information#tag/authorization/Kategorii-tokenov">категории</a>
+      </div>
+
+      С помощью методов этого подраздела вы можете получить данные по текущим и архивным тарифам:
+        - для [коробов](./rates#tag/stockRates/operation/getV1TariffsBox)
+        - для [монопаллет](./rates#tag/stockRates/operation/getV1TariffsPallet)
+
+      Методы возвращают коэффициенты тарифов без фиксации на поставку.
   - name: Стоимость возврата продавцу
     x-displayName: Стоимость возврата продавцу
     description: ''
+    x-tagKey: returnCostToSeller
+    x-description: |
+      <div class="description_auth">
+        Стоимость возврата продавцу можно получить с токеном любой <a href="./api-information#tag/authorization/Kategorii-tokenov">категории</a>
+      </div>
+
+      <div class="description_important">
+        Узнать больше о возвратах продавцу можно в <a href="https://seller.wildberries.ru/instructions/ru/ru/material/item-returns-to-seller-from-wb-warehouse">справочном центре</a>
+      </div>
 paths:
   /api/v1/tariffs/commission:
     servers:
@@ -44,10 +78,10 @@ paths:
       tags:
         - Комиссии
       description: |
-        Метод возвращает данные о [комиссии](https://seller.wildberries.ru/dynamic-product-categories/commission) WB по [родительским категориям товаров](/openapi/work-with-products#tag/categoriesSubcategoriesAndCharacteristics/paths/~1content~1v2~1object~1parent~1all/get) согласно модели продаж.
+        Метод возвращает данные о [комиссии](https://seller.wildberries.ru/dynamic-product-categories/commission) WB по [родительским категориям товаров](/openapi/item-management#tag/categoriesSubcategoriesAndCharacteristics/operation/getV2ObjectParentAll) согласно модели продаж.
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -99,6 +133,7 @@ paths:
           $ref: '#/components/responses/402'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: fees
   /api/tariffs/v1/acceptance/coefficients:
     servers:
       - url: https://common-api.wildberries.ru
@@ -112,10 +147,10 @@ paths:
         - Тарифы на поставку
       summary: Тарифы на поставку
       description: |
-        Метод [временно отключён](https://dev.wildberries.ru/release-notes?id=570)
+        Метод [временно отключён](/release-notes?id=570)
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -163,6 +198,7 @@ paths:
           description: Не найдено
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: supplyRates
   /api/v1/tariffs/box:
     servers:
       - url: https://common-api.wildberries.ru
@@ -173,7 +209,7 @@ paths:
       summary: Тарифы для коробов
       tags:
         - Тарифы на остаток
-      description: "Для остатков товаров, которые поставляются на\_склад в коробах, метод возвращает [тарифы](https://seller.wildberries.ru/dynamic-product-categories) на:\n  - доставку со склада или пункта приёма до покупателя\n  - доставку от покупателя до пункта приёма\n  - хранение на\_складе WB\n\n<div class=\"description_important\">\n  Тарифы для коробов совпадают с тарифами для <strong>Суперсейфа</strong>\n</div>\n\n<div class=\"description_limit\">\n<a href=\"/openapi/api-information#tag/introduction/Limity-zaprosov\">Лимит запросов</a> на один аккаунт продавца:\n\n\n| Тип | Период | Лимит | Интервал | Всплеск |\n| --- | --- | --- | --- | --- |\n| Персональный | 1 мин | 60 запросов | 1 сек | 5 запросов |\n| Сервисный | 1 мин | 60 запросов | 1 сек | 5 запросов |\n| Базовый с секретом | 1 мин | 60 запросов | 1 сек | 5 запросов |\n| Базовый | 1 ч | 1 запрос | 1 ч | 1 запрос |\n</div>\n"
+      description: "Для остатков товаров, которые поставляются на\_склад в коробах, метод возвращает [тарифы](https://seller.wildberries.ru/dynamic-product-categories) на:\n  - доставку со склада или пункта приёма до покупателя\n  - доставку от покупателя до пункта приёма\n  - хранение на\_складе WB\n\n<div class=\"description_important\">\n  Тарифы для коробов совпадают с тарифами для <strong>Суперсейфа</strong>\n</div>\n\n<div class=\"description_limit\">\n<a href=\"/openapi/api-information#tag/introduction/Limity-zaprosov\">Лимит запросов</a> на один профиль продавца:\n\n\n| Тип | Период | Лимит | Интервал | Всплеск |\n| --- | --- | --- | --- | --- |\n| Персональный | 1 мин | 60 запросов | 1 сек | 5 запросов |\n| Сервисный | 1 мин | 60 запросов | 1 сек | 5 запросов |\n| Базовый с секретом | 1 мин | 60 запросов | 1 сек | 5 запросов |\n| Базовый | 1 ч | 1 запрос | 1 ч | 1 запрос |\n</div>\n"
       parameters:
         - $ref: '#/components/parameters/Date'
       responses:
@@ -200,6 +236,7 @@ paths:
           $ref: '#/components/responses/402'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: stockRates
   /api/v1/tariffs/pallet:
     servers:
       - url: https://common-api.wildberries.ru
@@ -210,7 +247,7 @@ paths:
       summary: Тарифы для монопаллет
       tags:
         - Тарифы на остаток
-      description: "Для товаров, которые поставляются на\_склад WB на\_монопаллетах, метод возвращает [стоимость](https://seller.wildberries.ru/dynamic-product-categories):\n  - доставки со склада до покупателя\n  - доставки от покупателя до склада\n  - хранения на\_складе WB\n\n<div class=\"description_important\">\n  Тарифы для монопаллет совпадают с тарифами для <strong>Поштучных паллет</strong>\n</div>\n\n<div class=\"description_limit\">\n<a href=\"/openapi/api-information#tag/introduction/Limity-zaprosov\">Лимит запросов</a> на один аккаунт продавца:\n\n\n| Тип | Период | Лимит | Интервал | Всплеск |\n| --- | --- | --- | --- | --- |\n| Персональный | 1 мин | 60 запросов | 1 сек | 5 запросов |\n| Сервисный | 1 мин | 60 запросов | 1 сек | 5 запросов |\n| Базовый с секретом | 1 мин | 60 запросов | 1 сек | 5 запросов |\n| Базовый | 1 ч | 1 запрос | 1 ч | 1 запрос |\n</div>\n"
+      description: "Для товаров, которые поставляются на\_склад WB на\_монопаллетах, метод возвращает [стоимость](https://seller.wildberries.ru/dynamic-product-categories):\n  - доставки со склада до покупателя\n  - доставки от покупателя до склада\n  - хранения на\_складе WB\n\n<div class=\"description_important\">\n  Тарифы для монопаллет совпадают с тарифами для <strong>Поштучных паллет</strong>\n</div>\n\n<div class=\"description_limit\">\n<a href=\"/openapi/api-information#tag/introduction/Limity-zaprosov\">Лимит запросов</a> на один профиль продавца:\n\n\n| Тип | Период | Лимит | Интервал | Всплеск |\n| --- | --- | --- | --- | --- |\n| Персональный | 1 мин | 60 запросов | 1 сек | 5 запросов |\n| Сервисный | 1 мин | 60 запросов | 1 сек | 5 запросов |\n| Базовый с секретом | 1 мин | 60 запросов | 1 сек | 5 запросов |\n| Базовый | 1 ч | 1 запрос | 1 ч | 1 запрос |\n</div>\n"
       parameters:
         - $ref: '#/components/parameters/Date'
       responses:
@@ -237,6 +274,7 @@ paths:
           $ref: '#/components/responses/402'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: stockRates
   /api/v1/tariffs/return:
     servers:
       - url: https://common-api.wildberries.ru
@@ -247,7 +285,7 @@ paths:
       summary: "Тарифы на\_возврат"
       tags:
         - Стоимость возврата продавцу
-      description: "Метод возвращает [тарифы](https://seller.wildberries.ru/dynamic-product-categories/return-cost):\n  - на\_перевозку товаров со склада WB или из пункта приёма до продавца\n  - на\_обратную перевозку возвратов, которые не забрал продавец\n\n<div class=\"description_limit\">\n<a href=\"/openapi/api-information#tag/introduction/Limity-zaprosov\">Лимит запросов</a> на один аккаунт продавца:\n\n\n| Тип | Период | Лимит | Интервал | Всплеск |\n| --- | --- | --- | --- | --- |\n| Персональный | 1 мин | 60 запросов | 1 сек | 5 запросов |\n| Сервисный | 1 мин | 60 запросов | 1 сек | 5 запросов |\n| Базовый с секретом | 1 мин | 60 запросов | 1 сек | 5 запросов |\n| Базовый | 1 ч | 1 запрос | 1 ч | 1 запрос |\n</div>\n"
+      description: "Метод возвращает [тарифы](https://seller.wildberries.ru/dynamic-product-categories/return-cost):\n  - на\_перевозку товаров со склада WB или из пункта приёма до продавца\n  - на\_обратную перевозку возвратов, которые не забрал продавец\n\n<div class=\"description_limit\">\n<a href=\"/openapi/api-information#tag/introduction/Limity-zaprosov\">Лимит запросов</a> на один профиль продавца:\n\n\n| Тип | Период | Лимит | Интервал | Всплеск |\n| --- | --- | --- | --- | --- |\n| Персональный | 1 мин | 60 запросов | 1 сек | 5 запросов |\n| Сервисный | 1 мин | 60 запросов | 1 сек | 5 запросов |\n| Базовый с секретом | 1 мин | 60 запросов | 1 сек | 5 запросов |\n| Базовый | 1 ч | 1 запрос | 1 ч | 1 запрос |\n</div>\n"
       parameters:
         - $ref: '#/components/parameters/Date'
       responses:
@@ -274,6 +312,7 @@ paths:
           $ref: '#/components/responses/402'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: returnCostToSeller
 components:
   examples:
     ResponseCoefficients:
@@ -738,7 +777,7 @@ components:
                 description: Комиссия по модели **Самовывоз из магазина продавца** (`C&C`), %
               kgvpSupplier:
                 type: number
-                description: Комиссия по моделям **Витрина** (`DBS`) и **Курьер WB** (`DBW`), %
+                description: Комиссия по моделям **Витрина** (`DBS`) и **Деливери WB** (`DBW`), %
               kgvpSupplierExpress:
                 type: number
                 description: Комиссия по модели **Витрина экспресс** (`EDBS`), %
@@ -912,7 +951,7 @@ components:
             detail: 'token problem; token is malformed: could not base64 decode signature: illegal base64 data at input byte 84'
             code: 07e4668e--a53a3d31f8b0-[UK-oWaVDUqNrKG]; 03bce=277; 84bd353bf-75
             requestId: 7b80742415072fe8b6b7f7761f1d1211
-            origin: s2s-api-auth-catalog
+            origin: ag-marketplace
             status: 401
             statusText: Unauthorized
             timestamp: '2024-09-30T06:52:38Z'
@@ -969,7 +1008,7 @@ components:
             detail: limited by c122a060-a7fb-4bb4-abb0-32fd4e18d489
             code: 07e4668e-ac2242c5c8c5-[UK-4dx7JUdskGZ]
             requestId: 9d3c02cc698f8b041c661a7c28bed293
-            origin: s2s-api-auth-catalog
+            origin: ag-marketplace
             status: 429
             statusText: Too Many Requests
             timestamp: '2024-09-30T06:52:38Z'

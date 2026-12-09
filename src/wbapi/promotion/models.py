@@ -11,7 +11,7 @@ from ..client.model import WBModel
 
 
 class AdvertBidsKopecks(WBModel):
-    """Ставка в разменных единицах — 0,01 от базовой валюты [аккаунта продавца](https://cmp.wil"""
+    """Ставка в разменных единицах — 0,01 от базовой валюты [профиля продавца](https://cmp.wild"""
 
     recommendations: int | None = _field(default=None)
     """Ставка в рекомендациях"""
@@ -21,7 +21,7 @@ class AdvertBidsKopecks(WBModel):
 
 class AdvertNMsSettings(WBModel):
     bids_kopecks: AdvertBidsKopecks | None = _field(default=None)
-    """Ставка в разменных единицах — 0,01 от базовой валюты аккаунта продавца"""
+    """Ставка в разменных единицах — 0,01 от базовой валюты профиля продавца"""
     nm_id: int | None = _field(default=None)
     """Артикул WB"""
     subject: AdvertSubcategory | None = _field(default=None)
@@ -84,13 +84,13 @@ class CreateAdvertBidsMinResponseBidsItem(WBModel):
 
 class CreateAdvertBidsMinResponseBidsItemBidsItem(WBModel):
     currency: str | None = _field(default=None)
-    """Валюта аккаунта продавца"""
+    """Валюта профиля продавца"""
     type: str | None = _field(default=None)
     """Места размещения:   - `search` — поиск   - `recommendation` — рекомендации   - `combined` —
     поиск и рекомендации
     """
     value: int | None = _field(default=None)
-    """Минимальная ставка в разменных единицах — 0,01 от базовой валюты аккаунта продавца"""
+    """Минимальная ставка в разменных единицах — 0,01 от базовой валюты профиля продавца"""
 
 
 class CreateBudgetDepositBody(WBModel):
@@ -105,7 +105,7 @@ class CreateBudgetDepositBody(WBModel):
     `false` или не указать параметр вообще — не вернётся.)
     """
     sum: int | None = _field(default=None)
-    """Общая сумма пополнения бюджета в базовых единицах валюты аккаунта продавца"""
+    """Общая сумма пополнения бюджета в базовых единицах валюты профиля продавца"""
     type: int | None = _field(default=None)
     """Тип источника пополнения: - `0` — Счёт - `1` — Баланс - `3` — Бонусы"""
 
@@ -165,21 +165,21 @@ class FullStatsItem(WBModel):
     advert_id: int | None = _field(default=None, name="advertId")
     """ID кампании"""
     atbs: int | None = _field(default=None)
-    """Количество добавлений товаров в корзину"""
+    """Сколько раз товар добавили в корзину"""
     booster_stats: list[FullStatsItemBoosterStatsItem] | None = _field(default=None, name="boosterStats")
     """Статистика по средней позиции товара (для кампаний с единой ставкой)"""
     canceled: int | None = _field(default=None)
-    """Отмены, шт."""
+    """Количество отмен"""
     clicks: int | None = _field(default=None)
     """Количество кликов"""
     cpc: float | None = _field(default=None)
-    """Средняя стоимость клика в базовых единицах валюты аккаунта продавца"""
+    """Средняя стоимость клика в базовых единицах валюты профиля продавца"""
     cr: float | None = _field(default=None)
-    """CR (conversion rate) — отношение количества заказов к общему количеству кликов"""
+    """Отношение количества заказов к общему количеству кликов"""
     ctr: float | None = _field(default=None)
-    """CTR (click-through rate) — отношение числа кликов к количеству показов в процентах"""
+    """Кликабельность — отношение числа кликов к количеству показов, %"""
     currency: str | None = _field(default=None)
-    """Валюта аккаунта продавца"""
+    """Валюта профиля продавца"""
     days: list[FullStatsItemDaysItem] | None = _field(default=None)
     """Статистка по дням"""
     orders: int | None = _field(default=None)
@@ -187,9 +187,9 @@ class FullStatsItem(WBModel):
     shks: int | None = _field(default=None)
     """Количество заказанных товаров, шт."""
     sum: float | None = _field(default=None)
-    """Затраты в базовых единицах валюты аккаунта продавца"""
+    """Затраты в базовых единицах валюты профиля продавца"""
     sum_price: float | None = _field(default=None)
-    """Сумма заказов в базовых единицах валюты аккаунта продавца"""
+    """Сумма заказов в базовых единицах валюты профиля продавца"""
     views: int | None = _field(default=None)
     """Количество просмотров"""
 
@@ -207,18 +207,18 @@ class FullStatsItemDaysItem(WBModel):
     apps: list[FullStatsItemDaysItemAppsItem] | None = _field(default=None)
     """Блок информации о платформе"""
     atbs: int | None = _field(default=None)
-    """Количество добавлений товаров в корзину"""
+    """Сколько раз товар добавили в корзину"""
     canceled: int | None = _field(default=None)
-    """Отмены, шт."""
+    """Количество отмен"""
     clicks: int | None = _field(default=None)
     """Количество кликов"""
     cpc: float | None = _field(default=None)
-    """Средняя стоимость клика в базовых единицах валюты аккаунта продавца"""
+    """Средняя стоимость клика в базовых единицах валюты профиля продавца"""
     cr: float | None = _field(default=None)
     """CR (conversion rate) — отношение количества заказов к общему количеству посещений кампании
     """
     ctr: float | None = _field(default=None)
-    """CTR (click-through rate) — отношение числа кликов к количеству показов в процентах"""
+    """Кликабельность — отношение числа кликов к количеству показов, %"""
     date: str | None = _field(default=None)
     """Дата, за которую представлены данные"""
     orders: int | None = _field(default=None)
@@ -226,9 +226,9 @@ class FullStatsItemDaysItem(WBModel):
     shks: int | None = _field(default=None)
     """Количество заказанных товаров, шт."""
     sum: float | None = _field(default=None)
-    """Затраты в базовых единицах валюты аккаунта продавца"""
+    """Затраты в базовых единицах валюты профиля продавца"""
     sum_price: float | None = _field(default=None)
-    """Заказов на сумму в базовых единицах валюты аккаунта продавца"""
+    """Заказов на сумму в базовых единицах валюты профиля продавца"""
     views: int | None = _field(default=None)
     """Количество просмотров"""
 
@@ -237,17 +237,17 @@ class FullStatsItemDaysItemAppsItem(WBModel):
     app_type: int | None = _field(default=None, name="appType")
     """Тип платформы:   - `1` — сайт   - `32` — Android   - `64` — IOS"""
     atbs: int | None = _field(default=None)
-    """Количество добавлений товаров в корзину"""
+    """Сколько раз товар добавили в корзину"""
     canceled: int | None = _field(default=None)
-    """Отмены, шт."""
+    """Количество отмен"""
     clicks: int | None = _field(default=None)
     """Количество кликов"""
     cpc: float | None = _field(default=None)
-    """Средняя стоимость клика в базовых единицах валюты аккаунта продавца"""
+    """Средняя стоимость клика в базовых единицах валюты профиля продавца"""
     cr: float | None = _field(default=None)
-    """CR (conversion rate) — отношение количества заказов к общему количеству кликов"""
+    """Отношение количества заказов к общему количеству кликов"""
     ctr: float | None = _field(default=None)
-    """CTR (click-through rate) — отношение числа кликов к количеству показов в процентах"""
+    """Кликабельность — отношение числа кликов к количеству показов, %"""
     nms: list[FullStatsItemDaysItemAppsItemNmsItem] | None = _field(default=None)
     """Блок статистики по артикулам WB"""
     orders: int | None = _field(default=None)
@@ -255,26 +255,26 @@ class FullStatsItemDaysItemAppsItem(WBModel):
     shks: int | None = _field(default=None)
     """Количество заказанных товаров, шт."""
     sum: float | None = _field(default=None)
-    """Затраты в базовых единицах валюты аккаунта продавца"""
+    """Затраты в базовых единицах валюты профиля продавца"""
     sum_price: float | None = _field(default=None)
-    """Заказов на сумму в базовых единицах валюты аккаунта продавца"""
+    """Заказов на сумму в базовых единицах валюты профиля продавца"""
     views: int | None = _field(default=None)
     """Количество просмотров"""
 
 
 class FullStatsItemDaysItemAppsItemNmsItem(WBModel):
     atbs: int | None = _field(default=None)
-    """Количество добавлений товаров в корзину"""
+    """Сколько раз товар добавили в корзину"""
     canceled: int | None = _field(default=None)
-    """Отмены, шт."""
+    """Количество отмен"""
     clicks: int | None = _field(default=None)
     """Количество кликов"""
     cpc: float | None = _field(default=None)
-    """Средняя стоимость клика в базовых единицах валюты аккаунта продавца"""
+    """Средняя стоимость клика в базовых единицах валюты профиля продавца"""
     cr: float | None = _field(default=None)
-    """CR (conversion rate) — отношение количества заказов к общему количеству кликов"""
+    """Отношение количества заказов к общему количеству кликов"""
     ctr: float | None = _field(default=None)
-    """CTR (click-through rate) — отношение числа кликов к количеству показов в процентах"""
+    """Кликабельность — отношение числа кликов к количеству показов, %"""
     name: str | None = _field(default=None)
     """Название товара"""
     nm_id: int | None = _field(default=None, name="nmId")
@@ -284,9 +284,9 @@ class FullStatsItemDaysItemAppsItemNmsItem(WBModel):
     shks: int | None = _field(default=None)
     """Количество заказанных товаров, шт."""
     sum: float | None = _field(default=None)
-    """Затраты в базовых единицах валюты аккаунта продавца"""
+    """Затраты в базовых единицах валюты профиля продавца"""
     sum_price: float | None = _field(default=None)
-    """Заказов на сумму в базовых единицах валюты аккаунта продавца"""
+    """Заказов на сумму в базовых единицах валюты профиля продавца"""
     views: int | None = _field(default=None)
     """Количество просмотров"""
 
@@ -402,7 +402,7 @@ class GetAdvertsAdvertsItem(WBModel):
     bid_type: str | None = _field(default=None)
     """Тип ставки:   - `unified` — единая ставка   - `manual` — ручная ставка"""
     currency: str | None = _field(default=None)
-    """Валюта аккаунта продавца"""
+    """Валюта профиля продавца"""
     id: int | None = _field(default=None)
     """ID кампании"""
     nm_settings: list[AdvertNMsSettings] | None = _field(default=None)
@@ -415,7 +415,7 @@ class GetAdvertsAdvertsItem(WBModel):
     """Статус кампании: - `-1` — удалена, процесс удаления будет завершён в течение 10 минут - `4`
     — готова к запуску - `7` — завершена - `8` — отменена …
     """
-    timestamps: Timestamps | None = _field(default=None)
+    timestamps: TimestampsV2 | None = _field(default=None)
     """Временные отметки"""
 
 
@@ -452,15 +452,15 @@ class GetAdvertsResponseItem(WBModel):
 
 class GetBalanceResponse(WBModel):
     balance: int | None = _field(default=None)
-    """Счёт в базовых единицах валюты аккаунта продавца"""
+    """Счёт в базовых единицах валюты профиля продавца"""
     bonus: int | None = _field(default=None)
-    """Бонусы в базовых единицах валюты аккаунта продавца"""
+    """Бонусы в базовых единицах валюты профиля продавца"""
     cashbacks: list[GetBalanceResponseCashbacksItem] | None = _field(default=None)
     """Промо-бонусы"""
     currency: str | None = _field(default=None)
-    """Валюта аккаунта продавца"""
+    """Валюта профиля продавца"""
     net: int | None = _field(default=None)
-    """Баланс в базовых единицах валюты аккаунта продавца"""
+    """Баланс в базовых единицах валюты профиля продавца"""
 
 
 class GetBalanceResponseCashbacksItem(WBModel):
@@ -471,7 +471,7 @@ class GetBalanceResponseCashbacksItem(WBModel):
     раз
     """
     sum: int | None = _field(default=None)
-    """Промо-бонусы в базовых единицах валюты аккаунта продавца"""
+    """Промо-бонусы в базовых единицах валюты профиля продавца"""
 
 
 class GetBudgetResponse(WBModel):
@@ -610,7 +610,7 @@ class GetPaymentsResponseItem(WBModel):
     ожидании ответа - `unknown` — неизвестно
     """
     currency: str | None = _field(default=None)
-    """Валюта аккаунта продавца"""
+    """Валюта профиля продавца"""
     date: str | None = _field(default=None)
     """Дата платежа"""
     id: int | None = _field(default=None)
@@ -673,7 +673,7 @@ class GetUpdResponseItem(WBModel):
     upd_num: int | None = _field(default=None, name="updNum")
     """Номер выставленного документа"""
     upd_sum: int | None = _field(default=None, name="updSum")
-    """Выставленная сумма в базовых единицах валюты аккаунта продавца"""
+    """Выставленная сумма в базовых единицах валюты профиля продавца"""
     upd_time: str | None = _field(default=None, name="updTime")
     """Время списания"""
 
@@ -717,7 +717,7 @@ class RequestWithDate(WBModel):
 
 class ResponseWithReturn(WBModel):
     currency: str | None = _field(default=None)
-    """Валюта аккаунта продавца"""
+    """Валюта профиля продавца"""
     total: int | None = _field(default=None)
     """Размер обновлённого бюджета"""
 
@@ -742,7 +742,7 @@ class StatsBlok1(WBModel):
     advert_type: int | None = _field(default=None)
     """Тип медиакампании:   - `1` — размещение по дням   - `2` — размещение по просмотрам"""
     atbs: int | None = _field(default=None)
-    """Количество добавлений товаров в корзину"""
+    """Сколько раз товар добавили в корзину"""
     category_name: str | None = _field(default=None)
     """Название категории"""
     clicks: int | None = _field(default=None)
@@ -801,7 +801,7 @@ class StatsBlok1DailyStatsItemAppTypeStatsItem(WBModel):
 
 class StatsBlok1DailyStatsItemAppTypeStatsItemStatsItem(WBModel):
     atbs: int | None = _field(default=None)
-    """Количество добавлений товаров в корзину"""
+    """Сколько раз товар добавили в корзину"""
     clicks: int | None = _field(default=None)
     """Количество кликов"""
     ctr: float | None = _field(default=None)
@@ -817,8 +817,19 @@ class Timestamps(WBModel):
 
     created: str | None = _field(default=None)
     """Время создания кампании"""
-    deleted: str | None = _field(default=None)
-    """Время удаления кампании. Если кампания не удалена, время указывается в будущем"""
+    ended: str | None = _field(default=None)
+    """Время завершения кампании"""
+    started: str | None = _field(default=None)
+    """Время последнего запуска кампании"""
+    updated: str | None = _field(default=None)
+    """Время последнего изменения кампании"""
+
+
+class TimestampsV2(WBModel):
+    """Временные отметки"""
+
+    created: str | None = _field(default=None)
+    """Время создания кампании"""
     started: str | None = _field(default=None)
     """Время последнего запуска кампании"""
     updated: str | None = _field(default=None)
@@ -834,7 +845,7 @@ class UpdateAdvertBidBidsItem(WBModel):
 
 class UpdateAdvertBidBidsItemNmBidsItem(WBModel):
     bid_kopecks: int | None = _field(default=None)
-    """Ставка в разменных единицах — 0,01 от базовой валюты аккаунта продавца"""
+    """Ставка в разменных единицах — 0,01 от базовой валюты профиля продавца"""
     nm_id: int | None = _field(default=None)
     """Артикул WB"""
     placement: str | None = _field(default=None)
@@ -857,7 +868,7 @@ class UpdateAdvertBidBodyBidsItem(WBModel):
 
 class UpdateAdvertBidBodyBidsItemNmBidsItem(WBModel):
     bid_kopecks: int | None = _field(default=None)
-    """Ставка в разменных единицах — 0,01 от базовой валюты аккаунта продавца"""
+    """Ставка в разменных единицах — 0,01 от базовой валюты профиля продавца"""
     nm_id: int | None = _field(default=None)
     """Артикул WB"""
     placement: str | None = _field(default=None)
@@ -870,7 +881,7 @@ class UpdateAdvertBidResponse(WBModel):
     bids: list[UpdateAdvertBidResponseBidsItem] | None = _field(default=None)
     """Результат отработки запроса"""
     currency: str | None = _field(default=None)
-    """Валюта аккаунта продавца"""
+    """Валюта профиля продавца"""
 
 
 class UpdateAdvertBidResponseBidsItem(WBModel):
@@ -882,7 +893,7 @@ class UpdateAdvertBidResponseBidsItem(WBModel):
 
 class UpdateAdvertBidResponseBidsItemNmBidsItem(WBModel):
     bid_kopecks: int | None = _field(default=None)
-    """Ставка в разменных единицах — 0,01 от базовой валюты аккаунта продавца"""
+    """Ставка в разменных единицах — 0,01 от базовой валюты профиля продавца"""
     nm_id: int | None = _field(default=None)
     """Артикул WB"""
     placement: str | None = _field(default=None)
@@ -1005,21 +1016,21 @@ class V0BidRecommendationBaseBidCompetitiveBid(WBModel):
     """Конкурентная ставка — расчётная средняя ставка других продавцов, продающих аналогичные т"""
 
     bid_kopecks: int | None = _field(default=None, name="bidKopecks")
-    """Рекомендуемая ставка в разменных единицах — 0,01 от базовой валюты аккаунта продавца"""
+    """Рекомендуемая ставка в разменных единицах — 0,01 от базовой валюты профиля продавца"""
 
 
 class V0BidRecommendationBaseBidLeadersBid(WBModel):
     """Лидерская ставка — средняя ставка с которой товары занимают лидирующие позиции в вашей к"""
 
     bid_kopecks: int | None = _field(default=None, name="bidKopecks")
-    """Рекомендуемая ставка в разменных единицах — 0,01 от базовой валюты аккаунта продавца"""
+    """Рекомендуемая ставка в разменных единицах — 0,01 от базовой валюты профиля продавца"""
 
 
 class V0BidRecommendationBaseBidTop2(WBModel):
     """Топ-ставка"""
 
     bid_kopecks: int | None = _field(default=None, name="bidKopecks")
-    """Рекомендуемая ставка в разменных единицах — 0,01 от базовой валюты аккаунта продавца. Если
+    """Рекомендуемая ставка в разменных единицах — 0,01 от базовой валюты профиля продавца. Если
     `0`, для данного предмета топ-ставка не используется
     """
 
@@ -1039,30 +1050,30 @@ class V0BidRecommendationReachMax(WBModel):
     """Максимальный охват: 76-100%"""
 
     bid_kopecks: int | None = _field(default=None, name="bidKopecks")
-    """Рекомендуемая ставка в разменных единицах — 0,01 от базовой валюты аккаунта продавца."""
+    """Рекомендуемая ставка в разменных единицах — 0,01 от базовой валюты профиля продавца."""
     bid_kopecks_min: int | None = _field(default=None, name="bidKopecksMin")
-    """Минимальная ставка в разменных единицах — 0,01 от базовой валюты аккаунта продавца."""
+    """Минимальная ставка в разменных единицах — 0,01 от базовой валюты профиля продавца."""
 
 
 class V0BidRecommendationReachMedium(WBModel):
     """Средний охват: 61-75%"""
 
     bid_kopecks: int | None = _field(default=None, name="bidKopecks")
-    """Рекомендуемая ставка в разменных единицах — 0,01 от базовой валюты аккаунта продавца"""
+    """Рекомендуемая ставка в разменных единицах — 0,01 от базовой валюты профиля продавца"""
     bid_kopecks_min: int | None = _field(default=None, name="bidKopecksMin")
-    """Минимальная ставка в разменных единицах — 0,01 от базовой валюты аккаунта продавца"""
+    """Минимальная ставка в разменных единицах — 0,01 от базовой валюты профиля продавца"""
 
 
 class V0BidRecommendationReachMin(WBModel):
     """Минимальный охват: 50-60%"""
 
     bid_kopecks: int | None = _field(default=None, name="bidKopecks")
-    """Рекомендуемая ставка в разменных единицах — 0,01 от базовой валюты аккаунта продавца"""
+    """Рекомендуемая ставка в разменных единицах — 0,01 от базовой валюты профиля продавца"""
     bid_kopecks_min: int | None = _field(default=None, name="bidKopecksMin")
-    """Минимальная ставка в разменных единицах — 0,01 от базовой валюты аккаунта продавца"""
+    """Минимальная ставка в разменных единицах — 0,01 от базовой валюты профиля продавца"""
 
 
-class V0BidsRecommendationsCpmResponse(WBModel):
+class V0BidsRecommendationsCpmResponse1(WBModel):
     advert_id: int | None = _field(default=None, name="advertId")
     """ID кампании"""
     base: V0BidRecommendationBase | None = _field(default=None)
@@ -1073,6 +1084,27 @@ class V0BidsRecommendationsCpmResponse(WBModel):
     """Рекомендуемые ставки для поисковых кластеров"""
     payment_type: str | None = _field(default=None, name="paymentType")
     """Тип оплаты:   - `cpm` — за показы"""
+
+
+class V0DailyLimitAdvert(WBModel):
+    advert_id: int | None = _field(default=None, name="advertId")
+    """ID кампании"""
+    carry_over_enabled: bool | None = _field(default=None, name="carryOverEnabled")
+    """Перенос остатка дневного лимита на следующий день. …"""
+    currency: str | None = _field(default=None)
+    """Код валюты"""
+    daily_limit: int | None = _field(default=None, name="dailyLimit")
+    """Размер дневного лимита в разменных единицах — 0,01 от базовой валюты профиля продавца"""
+    enabled: bool | None = _field(default=None)
+    """- `true` — дневной лимит включен - `false` — дневной лимит отключен"""
+    required_limit: int | None = _field(default=None, name="requiredLimit")
+    """Рекомендуемый минимальный размер дневного лимита при текущих ставках кампании. Указывается в
+    разменных единицах — 0,01 от базовой валюты профиля продавца
+    """
+    spent_today: int | None = _field(default=None, name="spentToday")
+    """Потрачено сегодня в разменных единицах — 0,01 от базовой валюты профиля продавца"""
+    valid: bool | None = _field(default=None)
+    """Хватает ли текущего размера лимита на установку ставок кампании:   - `true` — да …"""
 
 
 class V0DeleteNormQueryBidsRequest(WBModel):
@@ -1089,17 +1121,21 @@ class V0DeleteNormQueryBidsRequestItem(WBModel):
     """Поисковый кластер"""
 
 
+class V0GetDailyLimitsResponse(WBModel):
+    adverts: list[V0DailyLimitAdvert] | None = _field(default=None)
+
+
 class V0GetNormQueryBidsItem(WBModel):
     advert_id: int | None = _field(default=None)
     """ID кампании"""
     bid: int | None = _field(default=None)
-    """Текущая ставка в базовых единицах валюты аккаунта продавца за тысячу показов"""
+    """Текущая ставка в базовых единицах валюты профиля продавца за тысячу показов"""
     bid_kopecks: int | None = _field(default=None)
-    """Текущая ставка в разменных единицах — 0,01 от базовой валюты аккаунта продавца за тысячу
+    """Текущая ставка в разменных единицах — 0,01 от базовой валюты профиля продавца за тысячу
     показов
     """
     currency: str | None = _field(default=None)
-    """Валюта аккаунта продавца"""
+    """Валюта профиля продавца"""
     nm_id: int | None = _field(default=None)
     """Артикул WB"""
     norm_query: str | None = _field(default=None)
@@ -1193,15 +1229,15 @@ class V0GetNormQueryStatsItem(WBModel):
 
 class V0GetNormQueryStatsItemStat(WBModel):
     atbs: int | None = _field(default=None)
-    """Количество добавлений товаров в корзину"""
+    """Сколько раз товар добавили в корзину"""
     avg_pos: float | None = _field(default=None)
     """Средняя позиция товара на страницах поисковой выдачи"""
     clicks: int | None = _field(default=None)
     """Количество кликов"""
     cpc: float | None = _field(default=None)
-    """Стоимость одного клика в базовых единицах валюты аккаунта продавца"""
+    """Стоимость одного клика в базовых единицах валюты профиля продавца"""
     cpm: float | None = _field(default=None)
-    """Средняя стоимость за тысячу показов в базовых единицах валюты аккаунта продавца.  Для
+    """Средняя стоимость за тысячу показов в базовых единицах валюты профиля продавца.  Для
     кампаний с типом оплаты `cpc` — за клики — значение будет `null`
     """
     ctr: float | None = _field(default=None)
@@ -1209,7 +1245,7 @@ class V0GetNormQueryStatsItemStat(WBModel):
     оплаты `cpc` — за клики — значение будет `null`
     """
     currency: str | None = _field(default=None)
-    """Валюта аккаунта продавца"""
+    """Валюта профиля продавца"""
     norm_query: str | None = _field(default=None)
     """Поисковый кластер"""
     orders: int | None = _field(default=None)
@@ -1245,6 +1281,40 @@ class V0GetNormQueryStatsResponse(WBModel):
     stats: list[V0GetNormQueryStatsItem] | None = _field(default=None)
 
 
+class V0PositionsResponse(WBModel):
+    rows: Any | None = _field(default=None)
+
+
+class V0PutDailyLimitsAdvertResult(WBModel):
+    advert_id: int | None = _field(default=None, name="advertId")
+    """ID кампании"""
+    below_min_limit: bool | None = _field(default=None, name="belowMinLimit")
+    """Установленный размер дневного лимита ниже рекомендуемого минимума относительно текущих
+    ставок `requiredLimit`:   - `true` — да   - `false` — нет
+    """
+    required_limit: int | None = _field(default=None, name="requiredLimit")
+    """Рекомендуемый минимальный размер дневного лимита при текущих ставках кампании. Указывается в
+    разменных единицах — 0,01 от базовой валюты профиля продавца. …
+    """
+
+
+class V0PutDailyLimitsRequest(WBModel):
+    advert_ids: list[int] | None = _field(default=None, name="advertIds")
+    """ID кампаний"""
+    carry_over_enabled: bool | None = _field(default=None, name="carryOverEnabled")
+    """Переносить неиспользованный остаток лимита на следующий день:   - `true` — да   - `false` —
+    нет  Параметр обязателен при `"enabled": true`
+    """
+    daily_limit: int | None = _field(default=None, name="dailyLimit")
+    """Сумма дневного лимита. Параметр обязателен при `"enabled": true`. …"""
+    enabled: bool | None = _field(default=None)
+    """Включить лимит:   - `true` — да   - `false` — нет"""
+
+
+class V0PutDailyLimitsResponse(WBModel):
+    adverts: list[V0PutDailyLimitsAdvertResult] | None = _field(default=None)
+
+
 class V0SetMinusNormQueryRequest(WBModel):
     advert_id: int | None = _field(default=None)
     """ID кампании"""
@@ -1263,11 +1333,20 @@ class V0SetNormQueryBidsRequestItem(WBModel):
     advert_id: int | None = _field(default=None)
     """ID кампании"""
     bid: int | None = _field(default=None)
-    """Ставка за тысячу показов в базовых единицах валюты аккаунта продавца"""
+    """Ставка за тысячу показов в базовых единицах валюты профиля продавца"""
     nm_id: int | None = _field(default=None)
     """Артикул WB"""
     norm_query: str | None = _field(default=None)
     """Поисковый кластер"""
+
+
+class V1BudgetAdvert(WBModel):
+    advert_id: int | None = _field(default=None, name="advertId")
+    """ID кампании"""
+    currency: str | None = _field(default=None)
+    """Валюта профиля продавца"""
+    total: int | None = _field(default=None)
+    """Бюджет кампании в базовых единицах валюты профиля продавца"""
 
 
 class V1GetNormQueryStatsRequest(WBModel):
@@ -1309,20 +1388,20 @@ class V1GetNormQueryStatsResponseItemDailyStat(WBModel):
 
 class V1GetNormQueryStatsResponseItemStat(WBModel):
     atbs: int | None = _field(default=None)
-    """Количество добавлений товаров в корзину"""
+    """Сколько раз товар добавили в корзину"""
     avg_pos: float | None = _field(default=None, name="avgPos")
     """Средняя позиция товара на страницах поисковой выдачи"""
     clicks: int | None = _field(default=None)
     """Количество кликов"""
     cpc: float | None = _field(default=None)
-    """Средняя стоимость клика в базовых единицах валюты аккаунта продавца"""
+    """Средняя стоимость клика в базовых единицах валюты профиля продавца"""
     cpm: float | None = _field(default=None)
-    """Средняя стоимость за тысячу показов в базовых единицах валюты аккаунта продавца.  Для
+    """Средняя стоимость за тысячу показов в базовых единицах валюты профиля продавца.  Для
     кампаний с типом оплаты `cpc` — за клики — значение будет `null`
     """
     ctr: float | None = _field(default=None)
-    """CTR (click-through rate) — отношение числа кликов к количеству показов в процентах.  Для
-    кампаний с типом оплаты `cpc` — за клики — значение будет `null`
+    """Кликабельность — отношение числа кликов к количеству показов, %.  Для кампаний с типом
+    оплаты `cpc` — за клики — значение будет `null`
     """
     norm_query: str | None = _field(default=None, name="normQuery")
     """Поисковый кластер"""
@@ -1346,9 +1425,7 @@ class V1SetNormQueryBidsRequestItem(WBModel):
     advert_id: int | None = _field(default=None, name="advertId")
     """ID кампании"""
     bid_minor_units: int | None = _field(default=None, name="bidMinorUnits")
-    """Ставка в разменных единицах — 0,01 от базовой валюты аккаунта продавца. Допустимый шаг
-    ставки указан в ответе метода GET /api/advert/v1/config
-    """
+    """Ставка в разменных единицах — 0,01 от базовой валюты профиля продавца. …"""
     nm_id: int | None = _field(default=None, name="nmId")
     """Артикул WB"""
     norm_query: str | None = _field(default=None, name="normQuery")
@@ -1364,7 +1441,7 @@ class V1SetNormQueryBidsSuccessResponseItem(WBModel):
     advert_id: int | None = _field(default=None, name="advertId")
     """ID кампании"""
     currency: str | None = _field(default=None)
-    """Валюта аккаунта продавца"""
+    """Валюта профиля продавца"""
     nm_id: int | None = _field(default=None, name="nmId")
     """Артикул WB"""
     norm_query: str | None = _field(default=None, name="normQuery")
@@ -1373,18 +1450,151 @@ class V1SetNormQueryBidsSuccessResponseItem(WBModel):
     """
 
 
+class V2BudgetRequest(WBModel):
+    advert_ids: list[int] | None = _field(default=None, name="advertIds")
+    """Список ID кампаний"""
+
+
+class V2BudgetResponse(WBModel):
+    adverts: list[V1BudgetAdvert] | None = _field(default=None)
+    """Данные по кампаниям"""
+
+
 class V2GetConfigResponse(WBModel):
     cpc_step: int | None = _field(default=None, name="cpcStep")
-    """Шаг ставки в разменных единицах — 0,01 от базовой валюты аккаунта продавца для кампаний CPC
+    """Шаг ставки в разменных единицах — 0,01 от базовой валюты профиля продавца для кампаний CPC
     """
     cpm_step: int | None = _field(default=None, name="cpmStep")
-    """Шаг ставки в разменных единицах — 0,01 от базовой валюты аккаунта продавца для CPM-кампаний
+    """Шаг ставки в разменных единицах — 0,01 от базовой валюты профиля продавца для CPM-кампаний
     """
     currency: str | None = _field(default=None)
-    """Валюта аккаунта продавца"""
+    """Валюта профиля продавца"""
     currency_code: int | None = _field(default=None, name="currencyCode")
-    """Код валюты аккаунта продавца"""
+    """Код валюты профиля продавца"""
+    min_daily_limit: int | None = _field(default=None, name="minDailyLimit")
+    """Минимально допустимый размер дневного лимита, вне зависимости от ставок кампании.
+    Указывается в разменных единицах — 0,01 от базовой валюты профиля продавца
+    """
     min_top_up: int | None = _field(default=None, name="minTopUp")
     """Минимальная сумма пополнения бюджета кампании в разменных единицах — 0,01 от базовой валюты
-    аккаунта продавца. …
+    профиля продавца. …
+    """
+
+
+class V3AdvertBidsKopecks(WBModel):
+    type: str | None = _field(default=None)
+    """Место размещения кампании: - `search` — поиск - `recommendations` — рекомендации -
+    `combined` — поиск и рекомендации с единой ставкой
+    """
+    value: int | None = _field(default=None)
+    """Ставка"""
+
+
+class V3AdvertNMsSettings(WBModel):
+    bids: list[V3AdvertBidsKopecks] | None = _field(default=None)
+    """Ставки"""
+    nm_id: int | None = _field(default=None, name="nmId")
+    """Артикул WB"""
+    subject: V3AdvertSubject | None = _field(default=None)
+
+
+class V3AdvertSettings(WBModel):
+    """Настройки кампании"""
+
+    name: str | None = _field(default=None)
+    """Название кампании"""
+    payment_type: str | None = _field(default=None, name="paymentType")
+    """Тип оплаты: - `cpm` — за показы - `cpc` — за клик"""
+    placements: Any | None = _field(default=None)
+
+
+class V3AdvertSubject(WBModel):
+    id: int | None = _field(default=None)
+    """ID предмета"""
+    name: str | None = _field(default=None)
+    """Название предмета"""
+
+
+class V3GetAdverts(WBModel):
+    advert_id: int | None = _field(default=None, name="advertId")
+    """ID кампании"""
+    currency: str | None = _field(default=None)
+    """Код валюты"""
+    nms: list[V3AdvertNMsSettings] | None = _field(default=None)
+    """Настройки товаров"""
+    restrictions: V3GetAdvertsRestrictions | None = _field(default=None)
+    """Ограничения кампании"""
+    settings: V3AdvertSettings | None = _field(default=None)
+    """Настройки кампании"""
+    status: int | None = _field(default=None)
+    """Статус кампании: - `4` — готова к запуску - `7` — завершена - `9` — активна - `11` — на
+    паузе
+    """
+    timestamps: Timestamps | None = _field(default=None)
+    """Временные отметки"""
+
+
+class V3GetAdvertsResponse(WBModel):
+    adverts: list[V3GetAdverts] | None = _field(default=None)
+    """Кампании"""
+    next: str | None = _field(default=None)
+    """Параметр пагинации. Укажите это значение в запросе, чтобы получить следующий пакет кампаний.
+    Если поле пустое `""`, вы получили все кампании
+    """
+
+
+class V3GetAdvertsRestrictions(WBModel):
+    """Ограничения кампании"""
+
+    can_change_nms: bool | None = _field(default=None, name="canChangeNms")
+    """Можно ли изменять список товаров кампании:   - `true` — да   - `false` — нет"""
+
+
+class V4FullStatsResponse(WBModel):
+    rows: list[V4FullStatsRow] | None = _field(default=None)
+
+
+class V4FullStatsRow(WBModel):
+    advert_id: int | None = _field(default=None, name="advertId")
+    """ID рекламной кампании"""
+    atbs: int | None = _field(default=None)
+    """Сколько раз товар добавили в корзину"""
+    avg_pos: float | None = _field(default=None, name="avgPos")
+    """Средняя позиция товара на страницах поисковой выдачи. Возвращается только при комбинации
+    значений `"placement":search` и `"conversionType":"direct"`
+    """
+    canceled: int | None = _field(default=None)
+    """Количество отмен"""
+    clicks: int | None = _field(default=None)
+    """Количество кликов. Только для `"conversionType":"direct"`"""
+    conversion_type: str | None = _field(default=None, name="conversionType")
+    """Тип конверсии: - `direct` —  заказ рекламируемого товара. Показы, клики и расход относятся к
+    конверсии этого типа …
+    """
+    cpc: float | None = _field(default=None)
+    """Стоимость клика в базовых единицах валюты профиля продавца"""
+    cr: float | None = _field(default=None)
+    """Отношение количества заказов к общему количеству кликов"""
+    ctr: float | None = _field(default=None)
+    """Кликабельность — отношение числа кликов к количеству показов, %"""
+    currency: str | None = _field(default=None)
+    """Валюта профиля продавца"""
+    date: str | None = _field(default=None)
+    """Дата, за которую предоставлены данные"""
+    nm_id: int | None = _field(default=None, name="nmId")
+    """Артикул WB"""
+    orders: int | None = _field(default=None)
+    """Количество заказов"""
+    placement: str | None = _field(default=None)
+    """Место размещения кампании: - `search` — поиск - `recommendations` — рекомендации"""
+    shks: int | None = _field(default=None)
+    """Количество заказанных товаров, шт."""
+    sum: float | None = _field(default=None)
+    """Затраты в базовых единицах валюты профиля продавца. Только для `"conversionType":"direct"`
+    """
+    sum_price: float | None = _field(default=None, name="sumPrice")
+    """Сумма заказов в базовых единицах валюты профиля продавца"""
+    views: int | None = _field(default=None)
+    """Показы.  Для `"conversionType":"multicard"` и `"conversionType":"associated"` возвращается
+    `0`, если показ был на другом товаре
     """

@@ -35,8 +35,10 @@ from .methods import (
     GetSuppliesById,
     GetSuppliesOrderIds,
     GetSuppliesOrdersReshipment,
+    GetSuppliesShippingPoints,
     GetSuppliesTrbx,
     GetSuppliesTrbxStickers,
+    GetSuppliesWaybillStatus,
     SetMetaCustomsDeclaration,
     SetMetaExpiration,
     SetMetaGtin,
@@ -50,6 +52,7 @@ from .methods import (
     UpdateSettingsAutoreturnsItem,
     UpdateSuppliesDeliver,
     UpdateSuppliesOrder,
+    UpdateSuppliesOrdersTransfer,
 )
 from .models import (
     CreatePassesResponse,
@@ -70,17 +73,21 @@ from .models import (
     GetSuppliesResponse,
     GetSuppliesTrbxResponse,
     GetSuppliesTrbxStickersResponse,
+    GetSuppliesWaybillStatusResponse,
     Pass,
     PassOffice,
     ShippingPointsResponse,
     Supply,
+    SupplyDispatchPointsResponse,
     UpdateSettingsAutoreturnsItemResponse,
-    UpdateSuppliesResponse,
+    UpdateSuppliesDispatchMethodResponse,
+    UpdateSuppliesWaybillResponse,
     UpdateSupplyShippingMethod,
     UpdateSupplyWaybill,
     V3ArchiveOrders,
     V3OrdersMetaAPI,
     V3SupplyOrderIDsAPI,
+    V3TransferOrdersToAssemblyResponse,
 )
 
 
@@ -98,8 +105,8 @@ class OrdersFbs:
       - управлять поставками
       - создавать, редактировать и удалять пропуска на склады WB
 
-    Вы можете протестировать методы заказов FBS в песочнице. Также в песочнице доступны специальные
-    методы для эмуляции действий пользователя
+    Протестировать методы FBS вы можете в песочнице. Также в песочнице доступны специальные методы для
+    эмуляции действий пользователя.
 
       Узнать, как использовать методы в бизнес-кейсах, можно в инструкции по работе с заказами FBS
 
@@ -278,16 +285,16 @@ class OrdersFbs:
         return await GetOrdersStatus(orders=orders).emit(self._api)
 
     async def get_orders_stickers(
-        self, *, height: int, type_: str, width: int, orders: list[int] | None = None
+        self, *, height: int, orders: list[int], type_: str, width: int
     ) -> GetOrdersStickersResponse:
         """Получить стикеры сборочных заданий
 
         :param height: Высота стикера
+        :param orders: Список ID сборочных заданий
         :param type_: Тип стикера
         :param width: Ширина стикера
-        :param orders: Список ID сборочных заданий
         """
-        return await GetOrdersStickers(height=height, type_=type_, width=width, orders=orders).emit(self._api)
+        return await GetOrdersStickers(height=height, orders=orders, type_=type_, width=width).emit(self._api)
 
     async def get_passes(self) -> list[Pass]:
         """Получить список пропусков"""
@@ -412,6 +419,22 @@ class OrdersFbs:
         """Получить все сборочные задания для повторной отгрузки"""
         return await GetSuppliesOrdersReshipment().emit(self._api)
 
+    async def get_supplies_shipping_points(
+        self, *, city: str, office_type: str, supply_id: str | int, shipping_dt: str | None = None
+    ) -> SupplyDispatchPointsResponse:
+        """Получить список пунктов отгрузки поставки
+
+        :param city: Населённый пункт отгрузки поставки, кириллица
+        :param office_type: Тип пункта отгрузки. Укажите значения через запятую:   - `sc` — сортировочный
+            центр   - `sw` — склад   - `pp` — пункт выдачи заказов (ПВЗ) …
+        :param supply_id: ID поставки
+        :param shipping_dt: Планируемая дата отгрузки поставки в формате `YYYY-MM-DD`. Обязательно для
+            заказов МГТ (`"cargoType":1`) и КГТ+ (`"cargoType":3`). …
+        """
+        return await GetSuppliesShippingPoints(
+            city=city, office_type=office_type, supply_id=supply_id, shipping_dt=shipping_dt
+        ).emit(self._api)
+
     async def get_supplies_trbx(self, *, supply_id: str | int) -> GetSuppliesTrbxResponse:
         """Получить список грузомест поставки
 
@@ -426,11 +449,18 @@ class OrdersFbs:
 
         :param supply_id: ID поставки
         :param trbx_ids: Список ID грузомест, по которым необходимо вернуть стикеры
-        :param type_: Тип стикера
+        :param type_: Формат стикера
         """
         return await GetSuppliesTrbxStickers(supply_id=supply_id, trbx_ids=trbx_ids, type_=type_).emit(
             self._api
         )
+
+    async def get_supplies_waybill_status(self, *, supply_ids: list[str]) -> GetSuppliesWaybillStatusResponse:
+        """Получить статусы обработки ЭТрН поставок
+
+        :param supply_ids: ID поставок
+        """
+        return await GetSuppliesWaybillStatus(supply_ids=supply_ids).emit(self._api)
 
     async def set_meta_customs_declaration(self, *, customs_declaration: str, order_id: str | int) -> None:
         """Закрепить номер ДТ за сборочным заданием
@@ -485,14 +515,14 @@ class OrdersFbs:
 
     async def set_supplies_shipping_method(
         self, *, data: list[UpdateSupplyShippingMethod]
-    ) -> UpdateSuppliesResponse:
+    ) -> UpdateSuppliesDispatchMethodResponse:
         """Установить параметры отгрузки поставок
 
         :param data: Не более 100 элементов, не менее 1 элемент
         """
         return await SetSuppliesShippingMethod(data=data).emit(self._api)
 
-    async def set_supplies_waybill(self, *, data: list[UpdateSupplyWaybill]) -> UpdateSuppliesResponse:
+    async def set_supplies_waybill(self, *, data: list[UpdateSupplyWaybill]) -> UpdateSuppliesWaybillResponse:
         """Установить ID ЭТрН поставок
 
         :param data: Не более 100 элементов, не менее 1 элемент
@@ -559,3 +589,17 @@ class OrdersFbs:
         :param orders: ID сборочных заданий
         """
         await UpdateSuppliesOrder(supply_id=supply_id, orders=orders).emit(self._api)
+
+    async def update_supplies_orders_transfer(
+        self, *, new_supply_id: str, order_ids: list[int], supply_id: str | int
+    ) -> V3TransferOrdersToAssemblyResponse:
+        """Перевести сборочные задания из доставки на сборку
+
+        :param new_supply_id: ID поставки, в которую будут перемещены сборочные задания. Поставка не должна
+            быть в доставке
+        :param order_ids: Список ID сборочных заданий, которые нужно перевести на сборку
+        :param supply_id: ID поставки, из которой будут перемещены заказы
+        """
+        return await UpdateSuppliesOrdersTransfer(
+            new_supply_id=new_supply_id, order_ids=order_ids, supply_id=supply_id
+        ).emit(self._api)

@@ -13,6 +13,7 @@ from .methods import (
     GetCommonSubscriptions,
     GetCommonTariffConstructorOptions,
     GetCommunicationsNews,
+    GetCommunicationsNotifications,
     GetPing,
     GetSellerInfo,
     GetUsers,
@@ -23,6 +24,7 @@ from .models import (
     CreateInviteInvite,
     CreateInviteResponse,
     GetCommunicationsNewsResponse,
+    GetCommunicationsNotificationsResponse,
     GetPingResponse,
     GetSellerInfoResponse,
     GetUsersResponse,
@@ -50,7 +52,7 @@ class General:
 
     С помощью методов этого раздела вы можете:
     - проверить подключение к WB API
-    - получить новости портала продавцов
+    - получить новости и уведомления портала продавцов
     - получить информацию о продавце
     - управлять пользователями продавца
     """
@@ -96,12 +98,26 @@ class General:
     async def get_communications_news(
         self, *, from_: str | None = None, from_id: int | None = None
     ) -> GetCommunicationsNewsResponse:
-        """Получение новостей портала продавцов
+        """Получить новости портала продавцов
 
         :param from_: Дата, от которой необходимо выдать новости
         :param from_id: ID новости, начиная с которой — включая её — нужно получить список новостей
         """
         return await GetCommunicationsNews(from_=from_, from_id=from_id).emit(self._api)
+
+    async def get_communications_notifications(
+        self, *, from_: str | None = None, limit: int | None = 10, timezone: str | None = "Europe/Moscow"
+    ) -> GetCommunicationsNotificationsResponse:
+        """Получить уведомления портала продавцов
+
+        :param from_: Фильтр по дате и времени: в ответе возвращаются только уведомления, полученные до
+            указанной даты и времени. Указывайте значения не позднее текущих. …
+        :param limit: Количество уведомлений в ответе
+        :param timezone: Временная зона в формате IANA
+        """
+        return await GetCommunicationsNotifications(from_=from_, limit=limit, timezone=timezone).emit(
+            self._api
+        )
 
     async def get_ping(self) -> GetPingResponse:
         """Проверка подключения"""
