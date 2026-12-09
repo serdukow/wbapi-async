@@ -1,0 +1,140 @@
+paths:
+  /api/marketplace/v3/fbs/shipping-points:
+    servers:
+    - url: https://marketplace-api.wildberries.ru
+    get:
+      operationId: getV3FbsShippingPoints
+      x-readonly-method: true
+      x-category: marketplace
+      security:
+      - HeaderApiKey: []
+      tags:
+      - Поставки FBS
+      summary: Получить список пунктов отгрузки поставок
+      description: "Метод возвращает доступные пункты отгрузки поставок с фильтрами:\n  - по населённым пунктам\
+        \ России\n  - по типам товаров, которые принимает пункт отгрузки\n\nИспользуйте данные из этого метода,\
+        \ чтобы устанавливать [параметры отгрузки поставок](/openapi/orders-fbs#tag/Postavki-FBS/operation/patchV3FbsSuppliesShippingMethod).\n\
+        \n<div class=\"description_limit\">\n<a href=\"/openapi/api-information#tag/introduction/Limity-zaprosov\"\
+        >Лимит запросов</a> на один аккаунт продавца для методов <strong>сборочных заданий, поставок, пропусков\
+        \ и настроек автовозврата FBS</strong>:\n\n| Период | Лимит | Интервал | Всплеск |\n| --- | --- | --- |\
+        \ --- |\n| 1 мин | 300 запросов | 200 мс | 20 запросов |\n\nОдин запрос с кодами ответов <code>4XX</code>\
+        \ учитывается как 10 запросов.\n\n<hr>\n\nВ <a href='/sandbox'>песочнице</a> — максимум 1 запрос в секунду\
+        \ суммарно для всех методов <strong>Маркетплейса</strong>.\n\n</div>\n"
+      parameters:
+      - name: city
+        in: query
+        description: Населённый пункт отгрузки поставки, кириллица
+        required: true
+        example: Москва
+        schema:
+          type: string
+      - name: cargoType
+        in: query
+        description: "Тип товара, который принимает пункт отгрузки:\n  - `1` — малогабаритный товар (МГТ)\n  - `2`\
+          \ — сверхгабаритный товар (СГТ)\n  - `3` — крупногабаритный товар (КГТ+)\n"
+        required: true
+        example: 1
+        schema:
+          type: integer
+          enum:
+          - 1
+          - 2
+          - 3
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShippingPointsResponse'
+        '400':
+          description: Неправильный запрос
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                IncorrectParameter:
+                  $ref: '#/components/examples/IncorrectParameter'
+        '401':
+          $ref: '#/components/responses/401-2'
+        '429':
+          $ref: '#/components/responses/429-2'
+      deprecated: true
+components:
+  schemas:
+    ShippingPointsResponse:
+      type: object
+      required:
+      - shippingPoints
+      properties:
+        shippingPoints:
+          description: Список пунктов отгрузки
+          type: array
+          items:
+            $ref: '#/components/schemas/ShippingPoint'
+    ShippingPoint:
+      description: Данные пункта отгрузки
+      type: object
+      required:
+      - id
+      - name
+      - address
+      - city
+      - officeType
+      - cargoTypes
+      - latitude
+      - longitude
+      - fulfillment
+      properties:
+        id:
+          format: int64
+          type: integer
+          example: 100
+          description: ID пункта отгрузки
+        name:
+          type: string
+          description: Название
+          example: Москва Морской
+        address:
+          type: string
+          description: Адрес
+          example: г Москва, Морской Проспект 54
+        city:
+          type: string
+          example: Москва
+          description: Населённый пункт
+        officeType:
+          description: "Тип пункта отгрузки:\n  - `sc` — сортировочный центр\n  - `sw` — склад\n  - `pp` — ПВЗ\n"
+          type: string
+          example: pp
+          enum:
+          - sc
+          - sw
+          - pp
+        cargoTypes:
+          description: "Типы товаров, которые принимает пункт отгрузки:\n  - `1` — малогабаритный товар (МГТ)\n\
+            \  - `2` — сверхгабаритный товар (СГТ)\n  - `3` — крупногабаритный товар (КГТ+)\n"
+          type: array
+          items:
+            type: integer
+            enum:
+            - 1
+            - 2
+            - 3
+          example:
+          - 1
+          - 3
+        latitude:
+          type: number
+          description: Широта
+          example: 37.588898
+        longitude:
+          type: number
+          description: Долгота
+          example: 55.386871
+        fulfillment:
+          type: boolean
+          description: "Услуга **Фулфилмент в СЦ** для поставки по модели FBS:\n  - `true` — доступна\n  - `false`\
+            \ — недоступна\n"
+          example: true

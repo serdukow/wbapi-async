@@ -9,13 +9,13 @@ info:
 
     <div class="api-block">
 
-    С помощью методов общения с покупателями вы можете работать с:
-      1. [Вопросами](/openapi/user-communication#tag/questions) и [отзывами](/openapi/user-communication#tag/feedbacks) покупателей
-      2. [Закреплёнными отзывами](/openapi/user-communication#tag/pinnedFeedbacks)
-      3. [Чатами с покупателями](/openapi/user-communication#tag/buyersChat)
-      4. [Заявками покупателей на возврат](/openapi/user-communication#tag/buyersReturns)
+    С помощью методов этого раздела вы можете:
+      - работать с [вопросами](/openapi/customer-communication#tag/questions) и [отзывами](/openapi/customer-communication#tag/feedbacks) покупателей
+      - управлять [закреплёнными отзывами](/openapi/customer-communication#tag/pinnedFeedbacks)
+      - отвечать в [чатах с покупателями](/openapi/customer-communication#tag/buyersChat) и получать информацию о них
+      - получать [заявки покупателей на возврат](/openapi/customer-communication#tag/buyersReturns) и отвечать на них
 
-    Вы можете протестировать методы общения с покупателями в [песочнице](/sandbox). Также в песочнице доступны [специальные методы](/docs/openapi-other/sandbox-environment#tag/Voprosy-i-otzyvy) для управления тестовыми вопросами и отзывами
+    Протестировать методы общения с покупателями вы можете в [песочнице](/sandbox). Также в песочнице доступны [специальные методы](/docs/openapi-other/sandbox-environment#tag/questionsAndFeedbacks) для управления тестовыми вопросами и отзывами
 
     </div>
 
@@ -31,18 +31,110 @@ tags:
   - name: Вопросы
     x-displayName: Вопросы
     description: ''
+    x-tagKey: questions
+    x-description: |
+      <div class="description_auth">
+        Для доступа к методам используйте <a href="./api-information#tag/authorization/Kak-sozdat-personalnyj-bazovyj-ili-testovyj-token">токен</a> для категории <strong>Вопросы и отзывы</strong>
+      </div>
+
+      <div class="description_important">
+        Узнать больше о вопросах можно в <a href="https://seller.wildberries.ru/instructions/material/A-81?goBackOption=prevRoute&categoryId=30817062-14cc-4a82-bc78-3600c2b0685b">справочном центре</a>
+      </div>
+
+      С помощью методов этого подраздела вы можете получить:
+        - [непросмотренные отзывы и вопросы](./customer-communication#tag/questions/operation/getV1NewFeedbacksQuestions)
+        - [неотвеченные вопросы](./customer-communication#tag/questions/operation/getV1QuestionsCountUnanswered)
+        - [количество вопросов](./customer-communication#tag/questions/operation/getV1QuestionsCount)
+        - [список вопросов](./customer-communication#tag/questions/operation/getV1Questions)
+        - [один вопрос по его ID](./customer-communication#tag/questions/operation/getV1Question)
+
+      Также вы можете [обрабатывать](./customer-communication#tag/questions/operation/patchV1Questions) полученные вопросы.
   - name: Отзывы
     x-displayName: Отзывы
     description: ''
+    x-tagKey: feedbacks
+    x-description: |
+      <div class="description_auth">
+        Для доступа к методам используйте <a href="./api-information#tag/authorization/Kak-sozdat-personalnyj-bazovyj-ili-testovyj-token">токен</a> для категории <strong>Вопросы и отзывы</strong>
+      </div>
+
+      <div class="description_important">
+        Узнать больше об отзывах можно в <a href="https://seller.wildberries.ru/instructions/material/A-79?goBackOption=prevRoute&categoryId=3c971375-9939-45e8-ab82-376019be8942">справочном центре</a>
+      </div>
+
+      С помощью методов этого подраздела вы можете получить:
+        - [непросмотренные отзывы и вопросы](./customer-communication#tag/questions/operation/getV1NewFeedbacksQuestions)
+        - [необработанные отзывы](./customer-communication#tag/feedbacks/operation/getV1FeedbacksCountUnanswered)
+        - [количество отзывов](./customer-communication#tag/feedbacks/operation/getV1FeedbacksCount)
+        - [список отзывов](./customer-communication#tag/feedbacks/operation/getV1Feedbacks)
+        - [один отзыв по его ID](./customer-communication#tag/feedbacks/operation/getV1Feedback)
+        - [список архивных отзывов](./customer-communication#tag/feedbacks/operation/getV1FeedbacksArchive)
+
+      Также вы можете:
+        - [ответить на отзыв](./customer-communication#tag/feedbacks/operation/postV1FeedbacksAnswer)
+        - [отредактировать ответ на отзыв](./customer-communication#tag/feedbacks/operation/patchV1FeedbacksAnswer)
+        - [вернуть товар по ID отзыва](./customer-communication#tag/feedbacks/operation/postV1FeedbacksOrderReturn)
   - name: Закреплённые отзывы
     x-displayName: Закреплённые отзывы
     description: ''
+    x-tagKey: pinnedFeedbacks
+    x-description: |
+      <div class="description_auth">
+        Для доступа к методам используйте <a href="./api-information#tag/authorization">токен</a> для категории <strong>Вопросы и отзывы</strong>
+      </div>
+
+      <div class="description_important">
+        Узнать больше о закреплённых отзывах можно в <a href="https://seller.wildberries.ru/instructions/ru/ru/material/pinned-reviews?categoryId=3c971375-9939-45e8-ab82-376019be8942&goBackOption=prevRoute">справочном центре</a>
+      </div>
+
+      С помощью методов этого подраздела вы можете:
+        - [получить список закреплённых и откреплённых отзывов](./customer-communication#tag/pinnedFeedbacks/operation/getV1Pins)
+        - [закрепить отзывы](./customer-communication#tag/pinnedFeedbacks/operation/postV1Pins). Метод доступен по [подписке Джем](https://seller.wildberries.ru/monetization/jam) или c [тарифной опцией](https://seller.wildberries.ru/tariff-constructor) **Закрепление отзыва**
+        - [открепить отзывы](./customer-communication#tag/pinnedFeedbacks/operation/deleteV1Pins)
+        - [получить количество закреплённых и откреплённых отзывов](./customer-communication#tag/pinnedFeedbacks/operation/getV1PinsCount)
+        - [получить лимиты закреплённых отзывов по подписке и тарифной опции](./customer-communication#tag/pinnedFeedbacks/operation/getV1PinsLimits)
   - name: Чат с покупателями
     x-displayName: Чат с покупателями
     description: ''
+    x-tagKey: buyersChat
+    x-description: |
+      <div class="description_auth">
+        Для доступа к методам используйте <a href="./api-information#tag/authorization/Kak-sozdat-personalnyj-bazovyj-ili-testovyj-token">токен</a> для категории <strong>Чат с покупателями</strong>
+      </div>
+
+      <div class="description_important">
+        Узнать больше о чате с покупателями можно в <a href="https://seller.wildberries.ru/instructions/material/A-76?goBackOption=prevRoute&categoryId=62727f31-fac5-477a-9e6e-4789aff9de2e">справочном центре</a>
+      </div>
+
+      Чат позволяет продавцам и покупателям общаться напрямую.
+      <br>Покупатели могут обращаться с вопросами по товарам или претензиями. Рекомендуем отвечать на сообщения в чате в течение 10 дней.
+
+      <br><br>Чат всегда начинает покупатель. В одном чате можно общаться только с одним покупателем.
+
+      <div class="description_important">
+        Обработка заявок на возврат товара доступна только в <a class="link" target="_blank" href="https://seller.wildberries.ru/chat-with-clients">веб-версии чатов с покупателями</a>.
+      </div>
+
+      С помощью методов чатов с покупателями вы можете:
+        - [получать списки чатов](./customer-communication#tag/buyersChat/operation/getV1SellerChats). Сохраняйте ID чатов в своей базе данных — это позволит обновлять информацию о чатах при получении событий
+        - [получать события чатов](./customer-communication#tag/buyersChat/operation/getV1SellerEvents) — сообщения. У новых чатов значение поля `isNewChat` будет `true`
+        - [отправлять сообщения в чат](./customer-communication#tag/buyersChat/operation/postV1SellerMessage)
   - name: Возвраты покупателями
     x-displayName: Возвраты покупателями
     description: ''
+    x-tagKey: buyersReturns
+    x-description: |
+      <div class="description_auth">
+        Для доступа к методам используйте <a href="./api-information#tag/authorization/Kak-sozdat-personalnyj-bazovyj-ili-testovyj-token">токен</a> для категории <strong>Возвраты покупателями</strong>
+      </div>
+
+      <div class="description_important">
+        Узнать больше о возвратах покупателями можно в <a href="https://seller.wildberries.ru/instructions/material/A-102?categoryId=8499952e-79d5-4be4-9c75-4aa29e0eb146&goBackOption=prevRoute">справочном центре</a>
+      </div>
+
+      С помощью методов этого подраздела вы можете:
+        - отслеживать [заявки покупателей на возврат](./customer-communication#tag/buyersReturns/operation/getV1Claims)
+        - [отвечать на заявки](./customer-communication#tag/buyersReturns/operation/patchV1Claim)
 paths:
   /api/v1/new-feedbacks-questions:
     servers:
@@ -60,10 +152,10 @@ paths:
         - HeaderApiKey: []
       summary: Непросмотренные отзывы и вопросы
       description: |
-        Метод проверяет наличие непросмотренных [вопросов](/openapi/user-communication#tag/questions/operation/getV1Questions) и [отзывов](/openapi/user-communication#tag/feedbacks/operation/getV1Feedbacks) от покупателей. Если у продавца есть непросмотренные вопросы или отзывы, возвращает `true`.
+        Метод проверяет наличие непросмотренных [вопросов](/openapi/customer-communication#tag/questions/operation/getV1Questions) и [отзывов](/openapi/customer-communication#tag/feedbacks/operation/getV1Feedbacks) от покупателей. Если у продавца есть непросмотренные вопросы или отзывы, возвращает `true`.
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -72,6 +164,11 @@ paths:
         | Сервисный | 1 сек | 3 запроса | 333 мс | 6 запросов |
         | Базовый с секретом | 1 сек | 3 запроса | 333 мс | 6 запросов |
         | Базовый | 1 ч | 5 запросов | 12 мин | 1 запрос |
+
+        <hr>
+
+        В <a href='/sandbox'>песочнице</a> — максимум 1 запрос в секунду суммарно для всех методов категории <strong>Вопросы и отзывы</strong>.
+
         </div>
       tags:
         - Вопросы
@@ -128,8 +225,15 @@ paths:
               examples:
                 FeedbackErr403:
                   $ref: '#/components/examples/FeedbackErr403'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: questions
   /api/v1/questions/count-unanswered:
     servers:
       - url: https://feedbacks-api.wildberries.ru
@@ -146,10 +250,10 @@ paths:
         - HeaderApiKey: []
       summary: Неотвеченные вопросы
       description: |
-        Метод возвращает общее количество неотвеченных [вопросов](/openapi/user-communication#tag/questions/operation/getV1Questions) и количество неотвеченных вопросов за сегодня.
+        Метод возвращает общее количество неотвеченных [вопросов](/openapi/customer-communication#tag/questions/operation/getV1Questions) и количество неотвеченных вопросов за сегодня.
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -158,6 +262,11 @@ paths:
         | Сервисный | 1 сек | 3 запроса | 333 мс | 6 запросов |
         | Базовый с секретом | 1 сек | 3 запроса | 333 мс | 6 запросов |
         | Базовый | 1 ч | 5 запросов | 12 мин | 1 запрос |
+
+        <hr>
+
+        В <a href='/sandbox'>песочнице</a> — максимум 1 запрос в секунду суммарно для всех методов категории <strong>Вопросы и отзывы</strong>.
+
         </div>
       tags:
         - Вопросы
@@ -208,8 +317,15 @@ paths:
               examples:
                 FeedbackErr403:
                   $ref: '#/components/examples/FeedbackErr403'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: questions
   /api/v1/questions/count:
     servers:
       - url: https://feedbacks-api.wildberries.ru
@@ -226,10 +342,10 @@ paths:
         - HeaderApiKey: []
       summary: Количество вопросов
       description: |
-        Метод возвращает количество отвеченных или неотвеченных [вопросов](/openapi/user-communication#tag/questions/operation/getV1Questions) за заданный период.
+        Метод возвращает количество отвеченных или неотвеченных [вопросов](/openapi/customer-communication#tag/questions/operation/getV1Questions) за заданный период.
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -238,6 +354,11 @@ paths:
         | Сервисный | 1 сек | 3 запроса | 333 мс | 6 запросов |
         | Базовый с секретом | 1 сек | 3 запроса | 333 мс | 6 запросов |
         | Базовый | 1 ч | 5 запросов | 12 мин | 1 запрос |
+
+        <hr>
+
+        В <a href='/sandbox'>песочнице</a> — максимум 1 запрос в секунду суммарно для всех методов категории <strong>Вопросы и отзывы</strong>.
+
         </div>
       tags:
         - Вопросы
@@ -317,8 +438,15 @@ paths:
               examples:
                 FeedbackErr403:
                   $ref: '#/components/examples/FeedbackErr403'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: questions
   /api/v1/questions:
     servers:
       - url: https://feedbacks-api.wildberries.ru
@@ -345,7 +473,7 @@ paths:
         </div>
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -354,6 +482,11 @@ paths:
         | Сервисный | 1 сек | 3 запроса | 333 мс | 6 запросов |
         | Базовый с секретом | 1 сек | 3 запроса | 333 мс | 6 запросов |
         | Базовый | 1 ч | 5 запросов | 12 мин | 1 запрос |
+
+        <hr>
+
+        В <a href='/sandbox'>песочнице</a> — максимум 1 запрос в секунду суммарно для всех методов категории <strong>Вопросы и отзывы</strong>.
+
         </div>
       tags:
         - Вопросы
@@ -549,8 +682,15 @@ paths:
               examples:
                 FeedbackErr403:
                   $ref: '#/components/examples/FeedbackErr403'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: questions
     patch:
       operationId: patchV1Questions
       x-readonly-method: false
@@ -560,7 +700,7 @@ paths:
       summary: Работа с вопросами
       description: |
         В зависимости от тела запроса, метод позволяет:
-          - отметить [вопрос](/openapi/user-communication#tag/questions/operation/getV1Questions) как просмотренный
+          - отметить [вопрос](/openapi/customer-communication#tag/questions/operation/getV1Questions) как просмотренный
           - отклонить вопрос
           - ответить на вопрос или отредактировать ответ
 
@@ -573,7 +713,7 @@ paths:
         </div>
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -582,6 +722,11 @@ paths:
         | Сервисный | 1 сек | 3 запроса | 333 мс | 6 запросов |
         | Базовый с секретом | 1 сек | 3 запроса | 333 мс | 6 запросов |
         | Базовый | 1 ч | 5 запросов | 12 мин | 1 запрос |
+
+        <hr>
+
+        В <a href='/sandbox'>песочнице</a> — максимум 1 запрос в секунду суммарно для всех методов категории <strong>Вопросы и отзывы</strong>.
+
         </div>
       tags:
         - Вопросы
@@ -698,6 +843,12 @@ paths:
               examples:
                 FeedbackErr403:
                   $ref: '#/components/examples/FeedbackErr403'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '404':
           description: Не найдено
           content:
@@ -718,6 +869,7 @@ paths:
                   $ref: '#/components/examples/ResponsePatchQuestion'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: questions
   /api/v1/question:
     servers:
       - url: https://feedbacks-api.wildberries.ru
@@ -734,10 +886,10 @@ paths:
         - HeaderApiKey: []
       summary: Получить вопрос по ID
       description: |
-        Метод возвращает данные [вопроса](/openapi/user-communication#tag/questions/operation/getV1Questions) по его ID. Далее вы можете [работать с этим вопросом](/openapi/user-communication#tag/questions/operation/patchV1Questions).
+        Метод возвращает данные [вопроса](/openapi/customer-communication#tag/questions/operation/getV1Questions) по его ID. Далее вы можете [работать с этим вопросом](/openapi/customer-communication#tag/questions/operation/patchV1Questions).
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -746,6 +898,11 @@ paths:
         | Сервисный | 1 сек | 3 запроса | 333 мс | 6 запросов |
         | Базовый с секретом | 1 сек | 3 запроса | 333 мс | 6 запросов |
         | Базовый | 1 ч | 5 запросов | 12 мин | 1 запрос |
+
+        <hr>
+
+        В <a href='/sandbox'>песочнице</a> — максимум 1 запрос в секунду суммарно для всех методов категории <strong>Вопросы и отзывы</strong>.
+
         </div>
       tags:
         - Вопросы
@@ -880,6 +1037,12 @@ paths:
               examples:
                 FeedbackErr403:
                   $ref: '#/components/examples/FeedbackErr403'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '422':
           description: Ошибка обработки параметров запроса
           content:
@@ -891,6 +1054,7 @@ paths:
                   $ref: '#/components/examples/ResponseGetQuestionByIdErrEx'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: questions
   /api/v1/feedbacks/count-unanswered:
     servers:
       - url: https://feedbacks-api.wildberries.ru
@@ -908,10 +1072,10 @@ paths:
       summary: Необработанные отзывы
       description: |
         Метод возвращает:
-          - количество необработанных [отзывов](/openapi/user-communication#tag/feedbacks/operation/getV1Feedbacks) за сегодня и за всё время
+          - количество необработанных [отзывов](/openapi/customer-communication#tag/feedbacks/operation/getV1Feedbacks) за сегодня и за всё время
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -920,6 +1084,11 @@ paths:
         | Сервисный | 1 сек | 3 запроса | 333 мс | 6 запросов |
         | Базовый с секретом | 1 сек | 3 запроса | 333 мс | 6 запросов |
         | Базовый | 1 ч | 5 запросов | 12 мин | 1 запрос |
+
+        <hr>
+
+        В <a href='/sandbox'>песочнице</a> — максимум 1 запрос в секунду суммарно для всех методов категории <strong>Вопросы и отзывы</strong>.
+
         </div>
       tags:
         - Отзывы
@@ -970,8 +1139,15 @@ paths:
               examples:
                 FeedbackErr403:
                   $ref: '#/components/examples/FeedbackErr403'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: feedbacks
   /api/v1/feedbacks/count:
     servers:
       - url: https://feedbacks-api.wildberries.ru
@@ -988,13 +1164,13 @@ paths:
         - HeaderApiKey: []
       summary: Количество отзывов
       description: |
-        Метод возвращает количество обработанных или необработанных [отзывов](/openapi/user-communication#tag/feedbacks/operation/getV1Feedbacks) за заданный период.
+        Метод возвращает количество обработанных или необработанных [отзывов](/openapi/customer-communication#tag/feedbacks/operation/getV1Feedbacks) за заданный период.
         Отзыв считается обработанным, если выполняется одно из условий:
           - на отзыв получен ответ
           - отзыв содержит только оценку (без текста и фото)
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -1003,6 +1179,11 @@ paths:
         | Сервисный | 1 сек | 3 запроса | 333 мс | 6 запросов |
         | Базовый с секретом | 1 сек | 3 запроса | 333 мс | 6 запросов |
         | Базовый | 1 ч | 5 запросов | 12 мин | 1 запрос |
+
+        <hr>
+
+        В <a href='/sandbox'>песочнице</a> — максимум 1 запрос в секунду суммарно для всех методов категории <strong>Вопросы и отзывы</strong>.
+
         </div>
       tags:
         - Отзывы
@@ -1082,8 +1263,15 @@ paths:
               examples:
                 FeedbackErr403:
                   $ref: '#/components/examples/FeedbackErr403'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: feedbacks
   /api/v1/feedbacks:
     servers:
       - url: https://feedbacks-api.wildberries.ru
@@ -1109,7 +1297,7 @@ paths:
           - настроить пагинацию и количество отзывов в ответе
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -1118,6 +1306,11 @@ paths:
         | Сервисный | 1 сек | 3 запроса | 333 мс | 6 запросов |
         | Базовый с секретом | 1 сек | 3 запроса | 333 мс | 6 запросов |
         | Базовый | 1 ч | 5 запросов | 12 мин | 1 запрос |
+
+        <hr>
+
+        В <a href='/sandbox'>песочнице</a> — максимум 1 запрос в секунду суммарно для всех методов категории <strong>Вопросы и отзывы</strong>.
+
         </div>
       tags:
         - Отзывы
@@ -1282,8 +1475,15 @@ paths:
               examples:
                 FeedbackErr403:
                   $ref: '#/components/examples/FeedbackErr403'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: feedbacks
   /api/v1/feedbacks/answer:
     servers:
       - url: https://feedbacks-api.wildberries.ru
@@ -1302,14 +1502,14 @@ paths:
         - HeaderApiKey: []
       summary: Ответить на отзыв
       description: |
-        Метод позволяет ответить на [отзыв](/openapi/user-communication#tag/feedbacks/operation/getV1Feedbacks) покупателя.
+        Метод позволяет ответить на [отзыв](/openapi/customer-communication#tag/feedbacks/operation/getV1Feedbacks) покупателя.
 
         <div class="description_important">
           ID отзыва не валидируется. Если в запросе вы передали некорректный ID, вы не получите ошибку.
         </div>
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -1318,6 +1518,11 @@ paths:
         | Сервисный | 1 сек | 3 запроса | 333 мс | 6 запросов |
         | Базовый с секретом | 1 сек | 3 запроса | 333 мс | 6 запросов |
         | Базовый | 1 ч | 5 запросов | 12 мин | 1 запрос |
+
+        <hr>
+
+        В <a href='/sandbox'>песочнице</a> — максимум 1 запрос в секунду суммарно для всех методов категории <strong>Вопросы и отзывы</strong>.
+
         </div>
       requestBody:
         content:
@@ -1360,8 +1565,11 @@ paths:
           $ref: '#/components/responses/401'
         '402':
           $ref: '#/components/responses/402'
+        '403':
+          $ref: '#/components/responses/403'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: feedbacks
     patch:
       operationId: patchV1FeedbacksAnswer
       x-readonly-method: false
@@ -1372,7 +1580,7 @@ paths:
         - HeaderApiKey: []
       summary: Отредактировать ответ на отзыв
       description: |
-        Метод позволяет отредактировать уже отправленный [ответ на отзыв](/openapi/user-communication#tag/feedbacks/operation/postV1FeedbacksAnswer) покупателя.
+        Метод позволяет отредактировать уже отправленный [ответ на отзыв](/openapi/customer-communication#tag/feedbacks/operation/postV1FeedbacksAnswer) покупателя.
         <br><br>
         Отредактировать ответ можно только один раз в течение 60 дней c момента отправки.
 
@@ -1381,7 +1589,7 @@ paths:
         </div>
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -1390,6 +1598,11 @@ paths:
         | Сервисный | 1 сек | 3 запроса | 333 мс | 6 запросов |
         | Базовый с секретом | 1 сек | 3 запроса | 333 мс | 6 запросов |
         | Базовый | 1 ч | 5 запросов | 12 мин | 1 запрос |
+
+        <hr>
+
+        В <a href='/sandbox'>песочнице</a> — максимум 1 запрос в секунду суммарно для всех методов категории <strong>Вопросы и отзывы</strong>.
+
         </div>
       requestBody:
         content:
@@ -1417,8 +1630,11 @@ paths:
           $ref: '#/components/responses/401'
         '402':
           $ref: '#/components/responses/402'
+        '403':
+          $ref: '#/components/responses/403'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: feedbacks
   /api/v1/feedbacks/order/return:
     servers:
       - url: https://feedbacks-api.wildberries.ru
@@ -1435,12 +1651,12 @@ paths:
         - HeaderApiKey: []
       summary: Возврат товара по ID отзыва
       description: |
-        Метод запрашивает возврат товара, по которому оставлен [отзыв](/openapi/user-communication#tag/feedbacks/operation/getV1Feedbacks).
+        Метод запрашивает возврат товара, по которому оставлен [отзыв](/openapi/customer-communication#tag/feedbacks/operation/getV1Feedbacks).
         <br><br>
         Возврат доступен для отзывов с полем `"isAbleReturnProductOrders": true`.
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -1449,6 +1665,11 @@ paths:
         | Сервисный | 1 сек | 3 запроса | 333 мс | 6 запросов |
         | Базовый с секретом | 1 сек | 3 запроса | 333 мс | 6 запросов |
         | Базовый | 1 ч | 5 запросов | 12 мин | 1 запрос |
+
+        <hr>
+
+        В <a href='/sandbox'>песочнице</a> — максимум 1 запрос в секунду суммарно для всех методов категории <strong>Вопросы и отзывы</strong>.
+
         </div>
       tags:
         - Отзывы
@@ -1504,6 +1725,8 @@ paths:
           $ref: '#/components/responses/401'
         '402':
           $ref: '#/components/responses/402'
+        '403':
+          $ref: '#/components/responses/403'
         '422':
           description: Ошибка обработки параметров запроса
           content:
@@ -1517,6 +1740,7 @@ paths:
                   $ref: '#/components/examples/responseUnsuccessfullyBackGoodError422'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: feedbacks
   /api/v1/feedback:
     servers:
       - url: https://feedbacks-api.wildberries.ru
@@ -1533,10 +1757,10 @@ paths:
         - HeaderApiKey: []
       summary: Получить отзыв по ID
       description: |
-        Метод возвращает данные [отзыва](/openapi/user-communication#tag/feedbacks/operation/getV1Feedbacks) по его ID.
+        Метод возвращает данные [отзыва](/openapi/customer-communication#tag/feedbacks/operation/getV1Feedbacks) по его ID.
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -1545,6 +1769,11 @@ paths:
         | Сервисный | 1 сек | 3 запроса | 333 мс | 6 запросов |
         | Базовый с секретом | 1 сек | 3 запроса | 333 мс | 6 запросов |
         | Базовый | 1 ч | 5 запросов | 12 мин | 1 запрос |
+
+        <hr>
+
+        В <a href='/sandbox'>песочнице</a> — максимум 1 запрос в секунду суммарно для всех методов категории <strong>Вопросы и отзывы</strong>.
+
         </div>
       tags:
         - Отзывы
@@ -1822,6 +2051,8 @@ paths:
           $ref: '#/components/responses/401'
         '402':
           $ref: '#/components/responses/402'
+        '403':
+          $ref: '#/components/responses/403'
         '422':
           description: Ошибка обработки параметров запроса
           content:
@@ -1833,6 +2064,7 @@ paths:
                   $ref: '#/components/examples/ResponseGetFeedbackByIdErrEx'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: feedbacks
   /api/v1/feedbacks/archive:
     servers:
       - url: https://feedbacks-api.wildberries.ru
@@ -1849,7 +2081,7 @@ paths:
         - HeaderApiKey: []
       summary: Список архивных отзывов
       description: |
-        Метод возвращает список архивных [отзывов](/openapi/user-communication#tag/feedbacks/operation/getV1Feedbacks).
+        Метод возвращает список архивных [отзывов](/openapi/customer-communication#tag/feedbacks/operation/getV1Feedbacks).
         <br><br>
         Отзыв становится архивным, если:
           - на отзыв получен ответ
@@ -1857,7 +2089,7 @@ paths:
           - в отзыве нет текста и фото
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -1866,6 +2098,11 @@ paths:
         | Сервисный | 1 сек | 3 запроса | 333 мс | 6 запросов |
         | Базовый с секретом | 1 сек | 3 запроса | 333 мс | 6 запросов |
         | Базовый | 1 ч | 5 запросов | 12 мин | 1 запрос |
+
+        <hr>
+
+        В <a href='/sandbox'>песочнице</a> — максимум 1 запрос в секунду суммарно для всех методов категории <strong>Вопросы и отзывы</strong>.
+
         </div>
       tags:
         - Отзывы
@@ -2000,6 +2237,12 @@ paths:
               examples:
                 FeedbackErr403:
                   $ref: '#/components/examples/FeedbackErr403'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '422':
           description: Ошибка обработки параметров запроса
           content:
@@ -2011,11 +2254,12 @@ paths:
                   $ref: '#/components/examples/ResponseGetFeedbackArchive'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: feedbacks
   /api/feedbacks/v1/pins:
     servers:
       - url: https://feedbacks-api.wildberries.ru
     get:
-      operationId: getFeedbacksV1Pins
+      operationId: getV1Pins
       x-readonly-method: true
       x-category: questionsandfeedback
       security:
@@ -2027,7 +2271,7 @@ paths:
         Откреплёнными считаются только отзывы, которые были откреплены автоматически по причинам, указанным в ответе в поле `unpinnedCause`.
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -2145,10 +2389,13 @@ paths:
           $ref: '#/components/responses/401'
         '402':
           $ref: '#/components/responses/402'
+        '403':
+          $ref: '#/components/responses/403'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: pinnedFeedbacks
     post:
-      operationId: postFeedbacksV1Pins
+      operationId: postV1Pins
       x-readonly-method: false
       x-category: questionsandfeedback
       security:
@@ -2156,12 +2403,12 @@ paths:
       summary: Закрепить отзывы
       description: |
         Метод позволяет закрепить отзывы в карточке товара или в группе [объединённых](/knowledge-base/articles/019d49a4-1320-71bb-9dac-8ba07e7177ce/rabota-s-tovarami#obuedinenie-i-razuedinenie-kartochek-tovarov) карточек. <br>
-        Чтобы получить ID отзывов, используйте метод [Список закреплённых и откреплённых отзывов](/openapi/user-communication#tag/pinnedFeedbacks/operation/getFeedbacksV1Pins).<br>
+        Чтобы получить ID отзывов, используйте метод [Список закреплённых и откреплённых отзывов](/openapi/customer-communication#tag/pinnedFeedbacks/operation/getV1Pins).<br>
         <br>
         Метод доступен по [подписке Джем](https://seller.wildberries.ru/monetization/jam) или c [тарифной опцией](https://seller.wildberries.ru/tariff-constructor) **Закрепление отзыва**.
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -2226,10 +2473,17 @@ paths:
                 status: 403
                 title: no active subscription or tariff
                 detail: this feature requires active subscription or active tariff
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: pinnedFeedbacks
     delete:
-      operationId: deleteFeedbacksV1Pins
+      operationId: deleteV1Pins
       x-readonly-method: false
       x-category: questionsandfeedback
       security:
@@ -2237,10 +2491,10 @@ paths:
       summary: Открепить отзывы
       description: |
         Метод позволяет открепить отзывы в карточке товара или в группе [объединённых](/knowledge-base/articles/019d49a4-1320-71bb-9dac-8ba07e7177ce/rabota-s-tovarami#obuedinenie-i-razuedinenie-kartochek-tovarov) карточек.<br>
-        Чтобы получить `pinId` — ID операций закрепления, используйте метод [Список закреплённых и откреплённых отзывов](/openapi/user-communication#tag/pinnedFeedbacks/operation/getFeedbacksV1Pins).<br>
+        Чтобы получить `pinId` — ID операций закрепления, используйте метод [Список закреплённых и откреплённых отзывов](/openapi/customer-communication#tag/pinnedFeedbacks/operation/getV1Pins).<br>
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -2301,13 +2555,16 @@ paths:
           $ref: '#/components/responses/401'
         '402':
           $ref: '#/components/responses/402'
+        '403':
+          $ref: '#/components/responses/403'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: pinnedFeedbacks
   /api/feedbacks/v1/pins/count:
     servers:
       - url: https://feedbacks-api.wildberries.ru
     get:
-      operationId: getFeedbacksV1PinsCount
+      operationId: getV1PinsCount
       x-readonly-method: true
       x-category: questionsandfeedback
       security:
@@ -2317,7 +2574,7 @@ paths:
         Метод возвращает количество закреплённых и откреплённых отзывов за заданный период.
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -2416,13 +2673,16 @@ paths:
           $ref: '#/components/responses/401'
         '402':
           $ref: '#/components/responses/402'
+        '403':
+          $ref: '#/components/responses/403'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: pinnedFeedbacks
   /api/feedbacks/v1/pins/limits:
     servers:
       - url: https://feedbacks-api.wildberries.ru
     get:
-      operationId: getFeedbacksV1PinsLimits
+      operationId: getV1PinsLimits
       x-readonly-method: true
       x-category: questionsandfeedback
       security:
@@ -2432,7 +2692,7 @@ paths:
         Метод возвращает лимиты закреплённых отзывов по тарифу и подписке.
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для всех методов категории <strong>Вопросы и отзывы</strong>:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -2457,8 +2717,11 @@ paths:
           $ref: '#/components/responses/401'
         '402':
           $ref: '#/components/responses/402'
+        '403':
+          $ref: '#/components/responses/403'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: pinnedFeedbacks
   /api/v1/seller/chats:
     get:
       operationId: getV1SellerChats
@@ -2470,10 +2733,10 @@ paths:
         - HeaderApiKey: []
       summary: Список чатов
       description: |
-        Метод возвращает список всех чатов продавца. По этим данным можно получить [события чатов](/openapi/user-communication#tag/buyersChat/operation/getV1SellerEvents) или [отправить сообщение покупателю](/openapi/user-communication#tag/buyersChat/operation/postV1SellerMessage).
+        Метод возвращает список всех чатов продавца. По этим данным можно получить [события чатов](/openapi/customer-communication#tag/buyersChat/operation/getV1SellerEvents) или [отправить сообщение покупателю](/openapi/customer-communication#tag/buyersChat/operation/postV1SellerMessage).
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -2496,8 +2759,11 @@ paths:
           $ref: '#/components/responses/401'
         '402':
           $ref: '#/components/responses/402'
+        '403':
+          $ref: '#/components/responses/403'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: buyersChat
   /api/v1/seller/events:
     get:
       operationId: getV1SellerEvents
@@ -2509,14 +2775,14 @@ paths:
         - HeaderApiKey: []
       summary: События чатов
       description: |
-        Метод возвращает список событий всех [чатов с покупателями](/openapi/user-communication#tag/buyersChat/operation/getV1SellerChats).
+        Метод возвращает список событий всех [чатов с покупателями](/openapi/customer-communication#tag/buyersChat/operation/getV1SellerChats).
 
         Чтобы получить все события:
           1. Сделайте первый запрос без параметра `next`.
           2. Повторяйте запрос со значением параметра `next` из ответа на предыдущий запрос, пока `totalEvents` не станет равным `0`. Это будет означать, что вы получили все события.
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -2653,8 +2919,11 @@ paths:
           $ref: '#/components/responses/401'
         '402':
           $ref: '#/components/responses/402'
+        '403':
+          $ref: '#/components/responses/403'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: buyersChat
   /api/v1/seller/message:
     post:
       operationId: postV1SellerMessage
@@ -2666,10 +2935,10 @@ paths:
         - HeaderApiKey: []
       summary: Отправить сообщение
       description: |
-        Метод отправляет сообщения в [чат с покупателем](/openapi/user-communication#tag/buyersChat/operation/getV1SellerChats).
+        Метод отправляет сообщения в [чат с покупателем](/openapi/customer-communication#tag/buyersChat/operation/getV1SellerChats).
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -2693,7 +2962,7 @@ paths:
                   maxLength: 255
                   type: string
                   description: |
-                    Подпись чата. Можно получить из [информации по чату](./user-communication#tag/buyersChat/operation/getV1SellerChats) или [данных события](./user-communication#tag/buyersChat/operation/getV1SellerEvents), если в событии есть поле `"isNewChat": true`.
+                    Подпись чата. Можно получить из [информации по чату](./customer-communication#tag/buyersChat/operation/getV1SellerChats) или [данных события](./customer-communication#tag/buyersChat/operation/getV1SellerEvents), если в событии есть поле `"isNewChat": true`.
                 message:
                   maxLength: 1000
                   type: string
@@ -2717,6 +2986,7 @@ paths:
                 result:
                   addTime: 1712848270018
                   chatID: 1:641b623c-5c0e-295b-db03-3d5b4d484c32
+                  sign: ''
                 errors: []
         '400':
           description: Неправильный запрос
@@ -2784,8 +3054,11 @@ paths:
           $ref: '#/components/responses/401'
         '402':
           $ref: '#/components/responses/402'
+        '403':
+          $ref: '#/components/responses/403'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: buyersChat
   /api/v1/seller/download/{id}:
     get:
       operationId: getV1SellerDownloadId
@@ -2802,7 +3075,7 @@ paths:
         Метод возвращает файл или изображение из сообщения по его ID.
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -2815,7 +3088,7 @@ paths:
       parameters:
         - name: id
           in: path
-          description: ID файла, см. значение поля `downloadID` в методе [События чатов](./user-communication#tag/buyersChat/operation/getV1SellerEvents)
+          description: ID файла, см. значение поля `downloadID` в методе [События чатов](./customer-communication#tag/buyersChat/operation/getV1SellerEvents)
           required: true
           schema:
             type: string
@@ -2892,6 +3165,8 @@ paths:
           $ref: '#/components/responses/401'
         '402':
           $ref: '#/components/responses/402'
+        '403':
+          $ref: '#/components/responses/403'
         '429':
           $ref: '#/components/responses/429'
         '451':
@@ -2921,6 +3196,7 @@ paths:
                     type: string
                     description: ID запроса
                     example: 62f59a4ce21064f20b1bbc28c85f38d8
+      x-tagKey: buyersChat
   /api/v1/claims:
     servers:
       - url: https://returns-api.wildberries.ru
@@ -2934,10 +3210,10 @@ paths:
         - Возвраты покупателями
       summary: Заявки покупателей на возврат
       description: |
-        Метод возвращает заявки покупателей на возврат товаров за последние 14 дней. Вы можете [отвечать на эти заявки](/openapi/user-communication#tag/buyersReturns/operation/patchV1Claim).
+        Метод возвращает заявки покупателей на возврат товаров за последние 14 дней. Вы можете [отвечать на эти заявки](/openapi/customer-communication#tag/buyersReturns/operation/patchV1Claim).
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -2962,8 +3238,11 @@ paths:
           $ref: '#/components/responses/401'
         '402':
           $ref: '#/components/responses/402'
+        '403':
+          $ref: '#/components/responses/403'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: buyersReturns
   /api/v1/claim:
     servers:
       - url: https://returns-api.wildberries.ru
@@ -2977,10 +3256,10 @@ paths:
         - Возвраты покупателями
       summary: Ответ на заявку покупателя
       description: |
-        Метод отправляет ответ на [заявку](/openapi/user-communication#tag/buyersReturns/operation/getV1Claims) покупателя на возврат товаров.
+        Метод отправляет ответ на [заявку](/openapi/customer-communication#tag/buyersReturns/operation/getV1Claims) покупателя на возврат товаров.
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -3001,8 +3280,11 @@ paths:
           $ref: '#/components/responses/401'
         '402':
           $ref: '#/components/responses/402'
+        '403':
+          $ref: '#/components/responses/403'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: buyersReturns
 components:
   examples:
     contentTypeHeaderNotSpecified:
@@ -3153,6 +3435,16 @@ components:
         errorText: Неправильный id в запросе
         additionalErrors: null
         requestId: 958d9676-b50c-41d6-b7ce-3c9f0bc3b822
+    Response403TokenCategory:
+      value:
+        status: 403
+        statusText: Forbidden
+        title: Forbidden
+        detail: scope is not allowed for this resource
+        requestId: 2dbf6fc9-bad8-4ef9-a058-c938a8553ba5
+        origin: ag-marketplace
+        timestamp: '2026-09-03T13:55:15Z'
+      description: Неверная категория токена
   schemas:
     standardizedFQError:
       type: object
@@ -3383,6 +3675,10 @@ components:
             description: ID дополненного отзыва (`null`, если этот отзыв дополненный)
     Chat:
       type: object
+      required:
+        - chatID
+        - replySign
+        - clientName
       properties:
         chatID:
           type: string
@@ -3391,7 +3687,7 @@ components:
         replySign:
           type: string
           description: |
-            Подпись чата. Требуется при [отправке сообщения](./user-communication#tag/buyersChat/operation/postV1SellerMessage)
+            Подпись чата. Требуется при [отправке сообщения](./customer-communication#tag/buyersChat/operation/postV1SellerMessage)
           example: 1:4019cd7d-cca8-4e90-8b11-f78afbea42e3:54828159:bc3a4c04079f5956cff170b25e73523aa1208b5c0bd7aea1e520a64ae3e212b1ebae6712661f3afd27520fa785fa3042254e8a3100ce00644322054ae7cfcd0e
         clientName:
           type: string
@@ -3419,6 +3715,10 @@ components:
             type: string
     Event:
       type: object
+      required:
+        - chatID
+        - eventID
+        - eventType
       properties:
         chatID:
           type: string
@@ -3462,7 +3762,7 @@ components:
         replySign:
           type: string
           description: |
-            Подпись чата. Доступна только при `"isNewChat": true`. Требуется при [отправке сообщения](./user-communication#tag/buyersChat/operation/postV1SellerMessage)
+            Подпись чата. Доступна только при `"isNewChat": true`. Требуется при [отправке сообщения](./customer-communication#tag/buyersChat/operation/postV1SellerMessage)
         sender:
           $ref: '#/components/schemas/Sender'
         clientName:
@@ -3501,7 +3801,7 @@ components:
           type: string
           description: Дата загрузки файла
         downloadID:
-          description: ID файла. [Получить файл](./user-communication#tag/buyersChat/operation/getV1SellerDownloadId)
+          description: ID файла. [Получить файл](./customer-communication#tag/buyersChat/operation/getV1SellerDownloadId)
           type: string
         name:
           type: string
@@ -3515,6 +3815,12 @@ components:
           description: Размер файла в байтах
     Listing:
       type: object
+      required:
+        - nmID
+        - price
+        - priceCurrency
+        - rid
+        - size
       description: Информация о заказе
       properties:
         nmID:
@@ -3531,18 +3837,18 @@ components:
           description: |
             Уникальный ID заказа. <br>
             Примечание: `rid` — это `srid` в ответах методов:
-              - [Заявки покупателей на возврат](./user-communication#tag/buyersReturns/operation/getV1Claims)
+              - [Заявки покупателей на возврат](./customer-communication#tag/buyersReturns/operation/getV1Claims)
               - [Лента заказов](./analytics#tag/orderFeed/operation/postV1OrderFeed)
               - [Заказы](./reports#tag/mainReports/operation/getV1SupplierOrders)
               - [Продажи](./reports#tag/mainReports/operation/getV1SupplierSales)
               - [Отчёт о возвратах и перемещении товаров](./reports#tag/returnsAndItemMovementReport)
-              - [Детализации к отчётам реализации по ID отчётов](./financial-reports-and-accounting#tag/financialReports/operation/postV1SalesReportsDetailedReportId)
-              - [Детализации к отчётам реализации за период](./financial-reports-and-accounting#tag/financialReports/operation/postV1SalesReportsDetailed)
-              - [Детализации к отчётам об издержках на приём платежей по ID отчётов](./financial-reports-and-accounting#tag/financialReports/operation/postV1AcquiringDetailedReportId)
-              - [Детализации к отчётам об издержках на приём платежей за период](./financial-reports-and-accounting#tag/financialReports/operation/postV1AcquiringDetailed)
+              - [Детализации к отчётам реализации по ID отчётов](./documents-and-accounting#tag/financialReports/operation/postV1SalesReportsDetailedReportId)
+              - [Детализации к отчётам реализации за период](./documents-and-accounting#tag/financialReports/operation/postV1SalesReportsDetailed)
+              - [Детализации к отчётам об издержках на приём платежей по ID отчётов](./documents-and-accounting#tag/financialReports/operation/postV1AcquiringDetailedReportId)
+              - [Детализации к отчётам об издержках на приём платежей за период](./documents-and-accounting#tag/financialReports/operation/postV1AcquiringDetailed)
         size:
           type: string
-          description: Размер товара, соответствует `wbSize` в [карточке товара](./work-with-products#tag/listings/paths/~1content~1v2~1get~1cards~1list/post)
+          description: Размер товара, соответствует `wbSize` в [карточке товара](./item-management#tag/listings/operation/postV2GetCardsList)
     LastMessage:
       type: object
       example:
@@ -3563,7 +3869,7 @@ components:
           type: string
           description: Дата загрузки изображения
         downloadID:
-          description: ID файла. [Получить файл](./user-communication#tag/buyersChat/operation/getV1SellerDownloadId)
+          description: ID файла. [Получить файл](./customer-communication#tag/buyersChat/operation/getV1SellerDownloadId)
           type: string
         url:
           type: string
@@ -3578,6 +3884,10 @@ components:
             type: string
         result:
           type: object
+          required:
+            - addTime
+            - chatID
+            - sign
           properties:
             addTime:
               type: integer
@@ -3949,6 +4259,42 @@ components:
           type: object
       required:
         - data
+    Response4XX:
+      type: object
+      required:
+        - title
+        - detail
+        - requestId
+        - origin
+        - status
+        - statusText
+        - timestamp
+      properties:
+        title:
+          type: string
+          description: Заголовок ошибки
+        detail:
+          type: string
+          description: Детали ошибки
+        code:
+          type: string
+          description: Внутренний код ошибки
+        requestId:
+          type: string
+          description: ID запроса
+        origin:
+          type: string
+          description: ID внутреннего сервиса WB
+        status:
+          type: number
+          description: HTTP статус-код
+        statusText:
+          type: string
+          description: Расшифровка HTTP статус-кода
+        timestamp:
+          type: string
+          format: date-time
+          description: Дата и время запроса
   responses:
     '401':
       description: Не авторизован
@@ -3987,7 +4333,7 @@ components:
             detail: 'token problem; token is malformed: could not base64 decode signature: illegal base64 data at input byte 84'
             code: 07e4668e--a53a3d31f8b0-[UK-oWaVDUqNrKG]; 03bce=277; 84bd353bf-75
             requestId: 7b80742415072fe8b6b7f7761f1d1211
-            origin: s2s-api-auth-catalog
+            origin: ag-marketplace
             status: 401
             statusText: Unauthorized
             timestamp: '2024-09-30T06:52:38Z'
@@ -4007,6 +4353,49 @@ components:
           example:
             title: payment required
             detail: wb solution for business has insufficient funds on its balance. please top up the balance in the company's personal account https://dev.wildberries.ru/company
+    '403':
+      description: Доступ запрещён
+      content:
+        application/problem+json:
+          schema:
+            type: object
+            properties:
+              title:
+                type: string
+                description: Заголовок ошибки
+              detail:
+                type: string
+                description: Детали ошибки
+              code:
+                type: string
+                description: Внутренний код ошибки
+              requestId:
+                type: string
+                description: ID запроса
+              origin:
+                type: string
+                description: ID внутреннего сервиса WB
+              status:
+                type: number
+                description: HTTP статус-код
+              statusText:
+                type: string
+                description: Расшифровка HTTP статус-кода
+              timestamp:
+                type: string
+                format: date-time
+                description: Дата и время запроса
+          examples:
+            Response403TokenCategory:
+              value:
+                status: 403
+                statusText: Forbidden
+                title: Forbidden
+                detail: scope is not allowed for this resource
+                requestId: 2dbf6fc9-bad8-4ef9-a058-c938a8553ba5
+                origin: ag-marketplace
+                timestamp: '2026-09-03T13:55:15Z'
+              description: Неверная категория токена
     '429':
       description: Слишком много запросов
       content:
@@ -4044,7 +4433,7 @@ components:
             detail: limited by c122a060-a7fb-4bb4-abb0-32fd4e18d489
             code: 07e4668e-ac2242c5c8c5-[UK-4dx7JUdskGZ]
             requestId: 9d3c02cc698f8b041c661a7c28bed293
-            origin: s2s-api-auth-catalog
+            origin: ag-marketplace
             status: 429
             statusText: Too Many Requests
             timestamp: '2024-09-30T06:52:38Z'
@@ -4159,7 +4548,7 @@ components:
                     actions:
                       type: array
                       description: |
-                        Варианты [ответа продавца на заявку](./user-communication#tag/buyersReturns/operation/patchV1Claim).<br>Отклонённые заявки можно пересмотреть. Если массив пуст, с заявкой работать нельзя.
+                        Варианты [ответа продавца на заявку](./customer-communication#tag/buyersReturns/operation/patchV1Claim).<br>Отклонённые заявки можно пересмотреть. Если массив пуст, с заявкой работать нельзя.
                           * `approve1` — одобрить с проверкой брака.<br>Деньги вернутся покупателю после возврата товара. Товар будет проверен на складе. При подтверждении брака/ошибки вложения товар будет отправлен продавцу. Если брак/ошибка вложения не подтвердятся, товар будет возвращён в продажу.<br>Неприменимо при модели <strong>[Самовывоз](./in-store-pickup)</strong>.
                           * `approve2` — одобрить и забрать товар.<br> Деньги вернутся покупателю после возврата товара. Товар будет отправлен продавцу.<br>Неприменимо при модели <strong>[Самовывоз](./in-store-pickup)</strong>.
                           * `autorefund1` — одобрить без возврата товара.<br> Товар останется у покупателя. Деньги за него будут возвращены покупателю без возврата товара.
@@ -4182,7 +4571,7 @@ components:
                       description: Уникальный ID заказа, по товару которого создана заявка
                     origin_id_info:
                       type: string
-                      description: Результат сверки [IMEI](https://seller.wildberries.ru/instructions/ru/ru/material/items-labeling-in-fbs#imei) для возврата через ПВЗ Wildberries.<br>Значение показывает, совпадает ли IMEI, который был указан продавцом или отсканирован при приёмке на складе Wildberries, с IMEI из заявки покупателя, что позволяет эффективнее [обрабатывать заявки](./user-communication#tag/buyersReturns/operation/patchV1Claim).<br>Применимо только для товаров **Apple** предмета `Смартфоны` (`"subjectId":515`) с ценой от 40000 рублей, учитывая скидку продавца ([только](./work-with-products#tag/Ceny-i-skidki/paths/~1api~1v2~1upload~1task/post) параметры и поля `price` и `discount`)
+                      description: Результат сверки [IMEI](https://seller.wildberries.ru/instructions/ru/ru/material/items-labeling-in-fbs#imei) для возврата через ПВЗ Wildberries.<br>Значение показывает, совпадает ли IMEI, который был указан продавцом или отсканирован при приёмке на складе Wildberries, с IMEI из заявки покупателя, что позволяет эффективнее [обрабатывать заявки](./customer-communication#tag/buyersReturns/operation/patchV1Claim).<br>Применимо только для товаров **Apple** предмета `Смартфоны` (`"subjectId":515`) с ценой от 40000 рублей, учитывая скидку продавца ([только](./item-management#tag/pricesAndDiscounts/operation/postV2UploadTask) параметры и поля `price` и `discount`)
                       nullable: true
                     delivery_dt:
                       type: string
@@ -4243,7 +4632,7 @@ components:
                 format: UUID
                 example: fe3e9337-e9f9-423c-8930-946a8ebef80
               action:
-                description: Действие с заявкой.<br>Используйте одно из значений массива `actions` — ответа [метода получения заявок](./user-communication#tag/buyersReturns/operation/getV1Claims)
+                description: Действие с заявкой.<br>Используйте одно из значений массива `actions` — ответа [метода получения заявок](./customer-communication#tag/buyersReturns/operation/getV1Claims)
                 type: string
                 example: rejectcustom
               comment:

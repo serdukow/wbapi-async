@@ -9,9 +9,11 @@ info:
 
     <div class="api-block">
 
-    Управление [сборочными заданиями](/openapi/orders-dbs#tag/dbsAssemblyOrders) и [идентификаторами маркировки](/openapi/orders-dbs#tag/dbsLabelIdentifiers) DBS (Delivery by Seller).<br><br>
+    С помощью методов раздела DBS (Delivery by Seller) вы можете:
+      - управлять [сборочными заданиями](/openapi/dbs#tag/dbsAssemblyOrders)
+      - добавлять, редактировать и удалять [идентификаторы маркировки](/openapi/dbs#tag/dbsLabelIdentifiers)
 
-    Вы можете протестировать методы DBS в [песочнице](/sandbox). Также в песочнице доступны [специальные методы](/docs/openapi-other/sandbox-environment#tag/Marketplejs-DBS) для эмуляции действий пользователя
+    Протестировать методы DBS вы можете в [песочнице](/sandbox). Также в песочнице доступны [специальные методы](/docs/openapi-other/sandbox-environment#tag/marketplaceDbs) для эмуляции действий пользователя
 
     </div>
   x-file-name: dbs
@@ -21,9 +23,55 @@ tags:
   - name: Сборочные задания DBS
     x-displayName: Сборочные задания DBS
     description: ''
+    x-tagKey: dbsAssemblyOrders
+    x-description: |
+      <div class="description_auth">
+        Для доступа к методам используйте <a href="./api-information#tag/authorization/Kak-sozdat-personalnyj-bazovyj-ili-testovyj-token">токен</a> для категории <strong>Маркетплейс</strong>
+      </div>
+
+
+      <div class="description_ref">
+        Узнать, как использовать методы в бизнес-кейсах, можно в <a href="/knowledge-base/articles/019d49a3-ff7d-70ba-a872-828430b24ea1/zakazy-dbs">инструкции</a> по работе с <strong>заказами DBS</strong>
+      </div>
+
+
+      <div class="description_important">
+        Узнать больше о сборочных заданиях DBS можно в <a href="https://seller.wildberries.ru/instructions/material/A-108?goBackOption=prevRoute&categoryId=0fc94a39-22b1-4a54-8ef2-06dac1d8137b">справочном центре</a>
+      </div>
+
+      Порядок работы со сборочными заданиями DBS:
+      1. Получите [новое](./dbs#tag/dbsAssemblyOrders/operation/getV3DbsOrdersNew) сборочное задание и сохраните информацию о нём до перевода на сборку. Если вы не сохраните данные, вы сможете получить их только после отмены или продажи заказа. Проверяйте [дату и время доставки](./dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersDeliveryDate).
+      1. Переведите сборочное задание [на сборку](./dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusConfirm).
+      1. Получите [информацию о покупателе](./dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersClient).
+      1. Переведите сборочное задание [в доставку](./dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusDeliver).
+      1. Сообщите, что покупатель [принял](./dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusReceive) заказ или [отказался](./dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusReject) от него.
   - name: Идентификаторы маркировки DBS
     x-displayName: Идентификаторы маркировки DBS
     description: ''
+    x-tagKey: dbsLabelIdentifiers
+    x-description: |
+      <div class="description_auth">
+        Для доступа к методам используйте <a href="./api-information#tag/authorization/Kak-sozdat-personalnyj-bazovyj-ili-testovyj-token">токен</a> для категории <strong>Маркетплейс</strong>
+      </div>
+
+
+      <div class="description_ref">
+        Узнать, как использовать методы в бизнес-кейсах, можно в <a href="/knowledge-base/articles/019d49a3-ff7d-70ba-a872-828430b24ea1/zakazy-dbs">инструкции</a> по работе с <strong>заказами DBS</strong>
+      </div>
+
+
+      <div class="description_important">
+        Узнать больше об идентификаторах маркировки можно в <a href="https://seller.wildberries.ru/instructions/material/A-305?goBackOption=prevRoute&categoryId=6d85301c-719b-4145-9275-2ac8b793f345">справочном центре</a>
+      </div>
+
+      С помощью методов этого подраздела вы можете [получать](./dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaDetails), [удалять](./dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaDelete) и редактировать идентификаторы маркировки [сборочных заданий](./dbs#tag/dbsAssemblyOrders):
+        - [Код маркировки Честного знака](./dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaSgtin)
+        - [УИН](./dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaUin)
+        - [IMEI](./dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaImei)
+        - [GTIN](./dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaGtin)
+        - [Номера ДТ и коды стран происхождения товара](./dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaCustomsDeclaration)
+
+      Заполнять идентификаторы маркировки сборочных заданий в песочнице необязательно.
 paths:
   /api/v3/dbs/orders/new:
     servers:
@@ -43,10 +91,10 @@ paths:
         - Сборочные задания DBS
       summary: Получить список новых сборочных заданий
       description: |
-        Метод возвращает список всех новых [сборочных заданий](/openapi/orders-dbs#tag/dbsAssemblyOrders), которые есть у продавца на момент запроса.
+        Метод возвращает список всех новых [сборочных заданий](/openapi/dbs#tag/dbsAssemblyOrders), которые есть у продавца на момент запроса.
 
         <div class="description_limit">
-        <a href='/docs/openapi/api-information#tag/introduction/Limity-zaprosov'>Лимит запросов</a> на один аккаунт продавца для методов <strong>сборочных заданий DBS</strong>:
+        <a href='/docs/openapi/api-information#tag/introduction/Limity-zaprosov'>Лимит запросов</a> на один профиль продавца для методов <strong>сборочных заданий DBS</strong>:
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -66,11 +114,11 @@ paths:
             application/json:
               schema:
                 type: object
-                nullable: false
+                required:
+                  - orders
                 properties:
                   orders:
                     type: array
-                    nullable: false
                     description: Список новых сборочных заданий
                     items:
                       $ref: '#/components/schemas/OrderNewDBS'
@@ -79,9 +127,23 @@ paths:
         '402':
           $ref: '#/components/responses/402'
         '403':
-          $ref: '#/components/responses/AccessDenied'
+          description: Доступ запрещён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                AccessDenied:
+                  $ref: '#/components/examples/AccessDenied'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbsAssemblyOrders
   /api/v3/dbs/orders:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -100,12 +162,12 @@ paths:
         - Сборочные задания DBS
       summary: Получить информацию о завершенных сборочных заданиях
       description: |
-        Метод возвращает информацию о завершенных [сборочных заданиях](/openapi/orders-dbs#tag/dbsAssemblyOrders) после продажи или отмены заказа.
+        Метод возвращает информацию о завершенных [сборочных заданиях](/openapi/dbs#tag/dbsAssemblyOrders) после продажи или отмены заказа.
         <br><br>
         Можно получить данные за заданный период, максимум 30 календарных дней одним запросом.
 
         <div class="description_limit">
-        <a href='/docs/openapi/api-information#tag/introduction/Limity-zaprosov'>Лимит запросов</a> на один аккаунт продавца для методов <strong>сборочных заданий DBS</strong>:
+        <a href='/docs/openapi/api-information#tag/introduction/Limity-zaprosov'>Лимит запросов</a> на один профиль продавца для методов <strong>сборочных заданий DBS</strong>:
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -141,7 +203,9 @@ paths:
             application/json:
               schema:
                 type: object
-                nullable: false
+                required:
+                  - orders
+                  - next
                 properties:
                   next:
                     $ref: '#/components/schemas/Next'
@@ -164,9 +228,23 @@ paths:
         '402':
           $ref: '#/components/responses/402'
         '403':
-          $ref: '#/components/responses/AccessDenied'
+          description: Доступ запрещён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                AccessDenied:
+                  $ref: '#/components/examples/AccessDenied'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbsAssemblyOrders
   /api/marketplace/v3/dbs/orders/final-price:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -183,7 +261,7 @@ paths:
           - суммы к оплате покупателем с учетом всех скидок и кэшбека
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для всех методов <strong>получения и удаления идентификаторов маркировки DBS</strong>:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для всех методов <strong>получения и удаления идентификаторов маркировки DBS</strong>:
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -211,10 +289,28 @@ paths:
           $ref: '#/components/responses/IncorrectRequest'
         '401':
           $ref: '#/components/responses/401'
+        '402':
+          $ref: '#/components/responses/402'
         '403':
-          $ref: '#/components/responses/AccessDeniedBatch'
+          description: Доступ запрещён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/api.BatchError'
+              example:
+                detail: {}
+                origin: dbs-public-api
+                requestId: f1787bd2d1fdс35d6f537316514у4a05
+                title: AccessDenied
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbsAssemblyOrders
   /api/v3/dbs/groups/info:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -231,7 +327,7 @@ paths:
         Метод возвращает информацию о платной доставке сборочных заданий, которые поступили на один склад (`warehouseId`) в рамках одной транзакции покупателя (`orderUid`).
 
         <div class="description_limit">
-        <a href='/docs/openapi/api-information#tag/introduction/Limity-zaprosov'>Лимит запросов</a> на один аккаунт продавца для методов <strong>сборочных заданий DBS</strong>:
+        <a href='/docs/openapi/api-information#tag/introduction/Limity-zaprosov'>Лимит запросов</a> на один профиль продавца для методов <strong>сборочных заданий DBS</strong>:
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -274,9 +370,23 @@ paths:
         '402':
           $ref: '#/components/responses/402'
         '403':
-          $ref: '#/components/responses/AccessDenied'
+          description: Доступ запрещён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                AccessDenied:
+                  $ref: '#/components/examples/AccessDenied'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbsAssemblyOrders
   /api/v3/dbs/orders/client:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -296,7 +406,7 @@ paths:
         Метод возвращает информацию о покупателе по ID сборочных заданий.
 
         <div class="description_limit">
-        <a href='/docs/openapi/api-information#tag/introduction/Limity-zaprosov'>Лимит запросов</a> на один аккаунт продавца для методов <strong>сборочных заданий DBS</strong>:
+        <a href='/docs/openapi/api-information#tag/introduction/Limity-zaprosov'>Лимит запросов</a> на один профиль продавца для методов <strong>сборочных заданий DBS</strong>:
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -342,11 +452,25 @@ paths:
         '402':
           $ref: '#/components/responses/402'
         '403':
-          $ref: '#/components/responses/AccessDenied'
+          description: Доступ запрещён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                AccessDenied:
+                  $ref: '#/components/examples/AccessDenied'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '404':
           $ref: '#/components/responses/NotFound'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbsAssemblyOrders
   /api/marketplace/v3/dbs/orders/b2b/info:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -366,7 +490,7 @@ paths:
           - Наименование организации
 
         <div class="description_limit">
-        <a href='/docs/openapi/api-information#tag/introduction/Limity-zaprosov'>Лимит запросов</a> на один аккаунт продавца для методов <strong>сборочных заданий DBS</strong>:
+        <a href='/docs/openapi/api-information#tag/introduction/Limity-zaprosov'>Лимит запросов</a> на один профиль продавца для методов <strong>сборочных заданий DBS</strong>:
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -404,13 +528,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/api.BatchError'
-              example:
-                detail: {}
-                origin: dbs-public-api
-                requestId: f1787bd2d1fdс35d6f537316514у4a05
-                title: AccessDenied
+              examples:
+                AccessDeniedBatch:
+                  $ref: '#/components/examples/AccessDeniedBatch'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbsAssemblyOrders
   /api/v3/dbs/orders/delivery-date:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -431,7 +560,7 @@ paths:
         <br>
 
         <div class="description_limit">
-        <a href='/docs/openapi/api-information#tag/introduction/Limity-zaprosov'>Лимит запросов</a> на один аккаунт продавца для методов <strong>сборочных заданий DBS</strong>:
+        <a href='/docs/openapi/api-information#tag/introduction/Limity-zaprosov'>Лимит запросов</a> на один профиль продавца для методов <strong>сборочных заданий DBS</strong>:
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -475,9 +604,23 @@ paths:
         '402':
           $ref: '#/components/responses/402'
         '403':
-          $ref: '#/components/responses/AccessDenied'
+          description: Доступ запрещён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                AccessDenied:
+                  $ref: '#/components/examples/AccessDenied'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbsAssemblyOrders
   /api/marketplace/v3/dbs/orders/status/info:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -496,7 +639,7 @@ paths:
         - Сборочные задания DBS
       summary: Получить статусы сборочных заданий
       description: |
-        Метод возвращает статусы [сборочных заданий](/openapi/orders-dbs#tag/dbsAssemblyOrders) по их ID.
+        Метод возвращает статусы [сборочных заданий](/openapi/dbs#tag/dbsAssemblyOrders) по их ID.
         <br><br>
         `supplierStatus` — статус сборочного задания. Триггер его изменения — действие самого продавца.
 
@@ -504,11 +647,11 @@ paths:
         | Статус   | Описание            | Как перевести сборочное задание в данный статус |
         | -------  | ---------           | --------------------------------------|
         | `new`      | **Новое сборочное задание** | |
-        | `confirm`  | **На сборке**      |  [Перевести сборочное задание на сборку](/openapi/orders-dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusConfirm)
-        | `deliver`  | **В доставке**    | [Перевести сборочное задание в доставку](/openapi/orders-dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusDeliver)
-        | `receive`  | **Получено покупателем**       | [Сообщить, что заказ принят покупателем](/openapi/orders-dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusReceive) <br>
-        | `reject`   | **Отказ покупателя при получении**           |  [Сообщить, что покупатель отказался от заказа](/openapi/orders-dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusReject)
-        | `cancel`   | **Отменено продавцом**   |  [Отменить сборочное задание](/openapi/orders-dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusCancel)
+        | `confirm`  | **На сборке**      |  [Перевести сборочное задание на сборку](/openapi/dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusConfirm)
+        | `deliver`  | **В доставке**    | [Перевести сборочное задание в доставку](/openapi/dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusDeliver)
+        | `receive`  | **Получено покупателем**       | [Сообщить, что заказ принят покупателем](/openapi/dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusReceive) <br>
+        | `reject`   | **Отказ покупателя при получении**           |  [Сообщить, что покупатель отказался от заказа](/openapi/dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusReject)
+        | `cancel`   | **Отменено продавцом**   |  [Отменить сборочное задание](/openapi/dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusCancel)
         | `cancel_missed_call` | **Отмена по причине недозвона** | Статус меняется автоматически |
 
         <br><br>
@@ -526,7 +669,7 @@ paths:
         - `canceled_by_missed_call` — отмена по причине недозвона
 
         <div class="description_limit">
-        <a href='/docs/openapi/api-information#tag/introduction/Limity-zaprosov'>Лимит запросов</a> на один аккаунт продавца для методов <strong>сборочных заданий DBS</strong>:
+        <a href='/docs/openapi/api-information#tag/introduction/Limity-zaprosov'>Лимит запросов</a> на один профиль продавца для методов <strong>сборочных заданий DBS</strong>:
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -558,11 +701,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/api.BatchError'
-              example:
-                detail: {}
-                origin: dbs-public-api
-                requestId: f1787bd2d1fdс35d6f537316514у4a05
-                title: IncorrectRequest
+              examples:
+                IncorrectRequestBatch:
+                  $ref: '#/components/examples/IncorrectRequestBatch'
         '401':
           $ref: '#/components/responses/401'
         '402':
@@ -573,11 +714,15 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/api.BatchError'
-              example:
-                detail: {}
-                origin: dbs-public-api
-                requestId: f1787bd2d1fdс35d6f537316514у4a05
-                title: AccessDenied
+              examples:
+                AccessDeniedBatch:
+                  $ref: '#/components/examples/AccessDeniedBatch'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '404':
           description: Не найдено
           content:
@@ -586,6 +731,7 @@ paths:
                 $ref: '#/components/schemas/api.BatchError'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbsAssemblyOrders
   /api/marketplace/v3/dbs/orders/status/cancel:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -604,11 +750,11 @@ paths:
         - Сборочные задания DBS
       summary: Отменить сборочные задания
       description: |
-        Метод переводит [сборочные задания](/openapi/orders-dbs#tag/dbsAssemblyOrders) из [статусов](/openapi/orders-dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusInfo) `new` и `confirm` в статус `cancel` — отменено продавцом.
+        Метод переводит [сборочные задания](/openapi/dbs#tag/dbsAssemblyOrders) из [статусов](/openapi/dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusInfo) `new` и `confirm` в статус `cancel` — отменено продавцом.
         Отменить сборочные задания в статусе `deliver` невозможно.
 
         <div class="description_limit">
-        <a href='/docs/openapi/api-information#tag/introduction/Limity-zaprosov'>Лимит запросов</a> на один аккаунт продавца:
+        <a href='/docs/openapi/api-information#tag/introduction/Limity-zaprosov'>Лимит запросов</a> на один профиль продавца:
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -640,11 +786,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/api.BatchError'
-              example:
-                detail: {}
-                origin: dbs-public-api
-                requestId: f1787bd2d1fdс35d6f537316514у4a05
-                title: IncorrectRequest
+              examples:
+                IncorrectRequestBatch:
+                  $ref: '#/components/examples/IncorrectRequestBatch'
         '401':
           $ref: '#/components/responses/401'
         '402':
@@ -655,13 +799,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/api.BatchError'
-              example:
-                detail: {}
-                origin: dbs-public-api
-                requestId: f1787bd2d1fdс35d6f537316514у4a05
-                title: AccessDenied
+              examples:
+                AccessDeniedBatch:
+                  $ref: '#/components/examples/AccessDeniedBatch'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbsAssemblyOrders
   /api/marketplace/v3/dbs/orders/status/confirm:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -680,10 +829,10 @@ paths:
         - Сборочные задания DBS
       summary: Перевести сборочные задания на сборку
       description: |
-        Метод переводит [сборочные задания](/openapi/orders-dbs#tag/dbsAssemblyOrders) из [статуса](/openapi/orders-dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusInfo) `new` в статус `confirm` — на сборке.
+        Метод переводит [сборочные задания](/openapi/dbs#tag/dbsAssemblyOrders) из [статуса](/openapi/dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusInfo) `new` в статус `confirm` — на сборке.
 
         <div class="description_limit">
-        <a href='/docs/openapi/api-information#tag/introduction/Limity-zaprosov'>Лимит запросов</a> на один аккаунт продавца:
+        <a href='/docs/openapi/api-information#tag/introduction/Limity-zaprosov'>Лимит запросов</a> на один профиль продавца:
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -715,11 +864,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/api.BatchError'
-              example:
-                detail: {}
-                origin: dbs-public-api
-                requestId: f1787bd2d1fdс35d6f537316514у4a05
-                title: IncorrectRequest
+              examples:
+                IncorrectRequestBatch:
+                  $ref: '#/components/examples/IncorrectRequestBatch'
         '401':
           $ref: '#/components/responses/401'
         '402':
@@ -730,13 +877,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/api.BatchError'
-              example:
-                detail: {}
-                origin: dbs-public-api
-                requestId: f1787bd2d1fdс35d6f537316514у4a05
-                title: AccessDenied
+              examples:
+                AccessDeniedBatch:
+                  $ref: '#/components/examples/AccessDeniedBatch'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbsAssemblyOrders
   /api/marketplace/v3/dbs/orders/stickers:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -762,14 +914,14 @@ paths:
                 <strong>Базовому</strong> токену <strong>с секретом</strong>
         </div>
 
-        Метод возвращает стикеры для сборочных заданий с доставкой в ПВЗ в [статусах](/openapi/orders-dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusInfo):
+        Метод возвращает стикеры для сборочных заданий с доставкой в ПВЗ в [статусах](/openapi/dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusInfo):
           - `confirm` — на сборке
           - `deliver` — в доставке
 
         Получить стикеры можно только в размере 580x400 px в формате PDF.
 
         <div class="description_limit">
-        <a href='/docs/openapi/api-information#tag/introduction/Limity-zaprosov'>Лимит запросов</a> на один аккаунт продавца для методов <strong>сборочных заданий DBS</strong>:
+        <a href='/docs/openapi/api-information#tag/introduction/Limity-zaprosov'>Лимит запросов</a> на один профиль продавца для методов <strong>сборочных заданий DBS</strong>:
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -893,9 +1045,15 @@ paths:
                 message: ''
             application/problem+json:
               schema:
-                $ref: '#/components/schemas/Response403General'
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
+                Response403TokenType:
+                  $ref: '#/components/examples/Response403TokenType'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbsAssemblyOrders
   /api/marketplace/v3/dbs/orders/status/deliver:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -914,10 +1072,10 @@ paths:
         - Сборочные задания DBS
       summary: Перевести сборочные задания в доставку
       description: |
-        Метод переводит [сборочные задания](/openapi/orders-dbs#tag/dbsAssemblyOrders) из [статуса](/openapi/orders-dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusInfo) `confirm` в статус `deliver` — в доставке.
+        Метод переводит [сборочные задания](/openapi/dbs#tag/dbsAssemblyOrders) из [статуса](/openapi/dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusInfo) `confirm` в статус `deliver` — в доставке.
 
         <div class="description_limit">
-        <a href='/docs/openapi/api-information#tag/introduction/Limity-zaprosov'>Лимит запросов</a> на один аккаунт продавца:
+        <a href='/docs/openapi/api-information#tag/introduction/Limity-zaprosov'>Лимит запросов</a> на один профиль продавца:
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -949,11 +1107,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/api.BatchError'
-              example:
-                detail: {}
-                origin: dbs-public-api
-                requestId: f1787bd2d1fdс35d6f537316514у4a05
-                title: IncorrectRequest
+              examples:
+                IncorrectRequestBatch:
+                  $ref: '#/components/examples/IncorrectRequestBatch'
         '401':
           $ref: '#/components/responses/401'
         '402':
@@ -964,13 +1120,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/api.BatchError'
-              example:
-                detail: {}
-                origin: dbs-public-api
-                requestId: f1787bd2d1fdс35d6f537316514у4a05
-                title: AccessDenied
+              examples:
+                AccessDeniedBatch:
+                  $ref: '#/components/examples/AccessDeniedBatch'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbsAssemblyOrders
   /api/marketplace/v3/dbs/orders/status/receive:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -989,10 +1150,10 @@ paths:
         - Сборочные задания DBS
       summary: Сообщить о получении заказов
       description: |
-        Метод переводит [сборочные задания](/openapi/orders-dbs#tag/dbsAssemblyOrders) из [статуса](/openapi/orders-dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusInfo) `deliver` в статус `receive` — получено покупателем.
+        Метод переводит [сборочные задания](/openapi/dbs#tag/dbsAssemblyOrders) из [статуса](/openapi/dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusInfo) `deliver` в статус `receive` — получено покупателем.
 
         <div class="description_limit">
-        <a href='/docs/openapi/api-information#tag/introduction/Limity-zaprosov'>Лимит запросов</a> на один аккаунт продавца:
+        <a href='/docs/openapi/api-information#tag/introduction/Limity-zaprosov'>Лимит запросов</a> на один профиль продавца:
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -1017,6 +1178,9 @@ paths:
             application/json:
               schema:
                 type: object
+                required:
+                  - requestId
+                  - results
                 example:
                   requestId: 03615778-eb9e-4f55-b4Of-fd3ac0fad2сc
                   results:
@@ -1036,6 +1200,9 @@ paths:
                     type: array
                     items:
                       type: object
+                      required:
+                        - orderId
+                        - isError
                       properties:
                         errors:
                           items:
@@ -1050,7 +1217,7 @@ paths:
                                 description: |
                                   - `NotFound` — сборочное задание не найдено
                                   - `StatusMismatch` — операция невозможна для этого статуса сборочного задания
-                                  - `SGTINIsNotFilled` — обязательный [код маркировки](./orders-dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaSgtin) не указан
+                                  - `SGTINIsNotFilled` — обязательный [код маркировки](./dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaSgtin) не указан
                                 example: NotFound
                           type: array
                           description: Детали ошибки
@@ -1068,11 +1235,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/api.BatchError'
-              example:
-                detail: {}
-                origin: dbs-public-api
-                requestId: f1787bd2d1fdс35d6f537316514у4a05
-                title: IncorrectRequest
+              examples:
+                IncorrectRequestBatch:
+                  $ref: '#/components/examples/IncorrectRequestBatch'
         '401':
           $ref: '#/components/responses/401'
         '402':
@@ -1083,13 +1248,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/api.BatchError'
-              example:
-                detail: {}
-                origin: dbs-public-api
-                requestId: f1787bd2d1fdс35d6f537316514у4a05
-                title: AccessDenied
+              examples:
+                AccessDeniedBatch:
+                  $ref: '#/components/examples/AccessDeniedBatch'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbsAssemblyOrders
   /api/marketplace/v3/dbs/orders/status/reject:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -1108,10 +1278,10 @@ paths:
         - Сборочные задания DBS
       summary: Сообщить об отказе от заказов
       description: |
-        Метод переводит [сборочные задания](/openapi/orders-dbs#tag/dbsAssemblyOrders) из [статуса](/openapi/orders-dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusInfo) `deliver` в статус `reject` — отказ покупателя при получении.
+        Метод переводит [сборочные задания](/openapi/dbs#tag/dbsAssemblyOrders) из [статуса](/openapi/dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusInfo) `deliver` в статус `reject` — отказ покупателя при получении.
 
         <div class="description_limit">
-        <a href='/docs/openapi/api-information#tag/introduction/Limity-zaprosov'>Лимит запросов</a> на один аккаунт продавца:
+        <a href='/docs/openapi/api-information#tag/introduction/Limity-zaprosov'>Лимит запросов</a> на один профиль продавца:
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -1142,11 +1312,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/api.BatchError'
-              example:
-                detail: {}
-                origin: dbs-public-api
-                requestId: f1787bd2d1fdс35d6f537316514у4a05
-                title: IncorrectRequest
+              examples:
+                IncorrectRequestBatch:
+                  $ref: '#/components/examples/IncorrectRequestBatch'
         '401':
           $ref: '#/components/responses/401'
         '402':
@@ -1157,13 +1325,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/api.BatchError'
-              example:
-                detail: {}
-                origin: dbs-public-api
-                requestId: f1787bd2d1fdс35d6f537316514у4a05
-                title: AccessDenied
+              examples:
+                AccessDeniedBatch:
+                  $ref: '#/components/examples/AccessDeniedBatch'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbsAssemblyOrders
   /api/marketplace/v3/dbs/orders/meta/details:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -1177,18 +1350,18 @@ paths:
         - Идентификаторы маркировки DBS
       summary: Получить идентификаторы маркировки сборочных заданий
       description: |
-        Метод возвращает идентификаторы маркировки [сборочных заданий](/openapi/orders-dbs#tag/dbsAssemblyOrders) и статусы их проверки. <br><br>
-        Перечень идентификаторов маркировки, доступных для сборочного задания, можно получить в [списке новых сборочных заданий](/openapi/orders-dbs#tag/dbsAssemblyOrders/operation/getV3DbsOrdersNew), поле `requiredMeta`. Если поле `requiredMeta` не содержит какой-либо идентификатор маркировки, значит, у сборочного задания не может быть этого идентификатора — и добавить его нельзя.<br>
+        Метод возвращает идентификаторы маркировки [сборочных заданий](/openapi/dbs#tag/dbsAssemblyOrders) и статусы их проверки. <br><br>
+        Перечень идентификаторов маркировки, доступных для сборочного задания, можно получить в [списке новых сборочных заданий](/openapi/dbs#tag/dbsAssemblyOrders/operation/getV3DbsOrdersNew), поле `requiredMeta`. Если поле `requiredMeta` не содержит какой-либо идентификатор маркировки, значит, у сборочного задания не может быть этого идентификатора — и добавить его нельзя.<br>
         Возможные идентификаторы маркировки:
-          - `imei` — [IMEI](/openapi/orders-dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaImei)
-          - `uin` — [УИН](/openapi/orders-dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaUin)
-          - `gtin` — [GTIN](/openapi/orders-dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaGtin)
-          - `sgtin` — [код маркировки Честного знака](/openapi/orders-dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaSgtin)
-          - `customsDeclaration` — [номер ДТ](/openapi/orders-dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaCustomsDeclaration)
-          - `originCountryCode` — [числовой код страны происхождения товара](/openapi/orders-dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaCustomsDeclaration) из [Общероссийского классификатора стран мира](https://esnsi.gosuslugi.ru/classifiers/16269)
+          - `imei` — [IMEI](/openapi/dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaImei)
+          - `uin` — [УИН](/openapi/dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaUin)
+          - `gtin` — [GTIN](/openapi/dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaGtin)
+          - `sgtin` — [код маркировки Честного знака](/openapi/dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaSgtin)
+          - `customsDeclaration` — [номер ДТ](/openapi/dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaCustomsDeclaration)
+          - `originCountryCode` — [числовой код страны происхождения товара](/openapi/dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaCustomsDeclaration) из [Общероссийского классификатора стран мира](https://esnsi.gosuslugi.ru/classifiers/16269)
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для всех методов <strong>получения и удаления идентификаторов маркировки DBS</strong>:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для всех методов <strong>получения и удаления идентификаторов маркировки DBS</strong>:
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -1216,11 +1389,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/api.BatchError'
-              example:
-                detail: {}
-                origin: dbs-public-api
-                requestId: f1787bd2d1fdс35d6f537316514у4a05
-                title: IncorrectRequest
+              examples:
+                IncorrectRequestBatch:
+                  $ref: '#/components/examples/IncorrectRequestBatch'
         '401':
           $ref: '#/components/responses/401'
         '402':
@@ -1231,13 +1402,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/api.BatchError'
-              example:
-                detail: {}
-                origin: dbs-public-api
-                requestId: f1787bd2d1fdс35d6f537316514у4a05
-                title: AccessDenied
+              examples:
+                AccessDeniedBatch:
+                  $ref: '#/components/examples/AccessDeniedBatch'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbsLabelIdentifiers
   /api/marketplace/v3/dbs/orders/meta/delete:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -1256,17 +1432,17 @@ paths:
         - Идентификаторы маркировки DBS
       summary: Удалить идентификаторы маркировки сборочных заданий
       description: |
-        Метод удаляет значение указанных [идентификаторов маркировки сборочных заданий](/openapi/orders-dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaDetails).
+        Метод удаляет значение указанных [идентификаторов маркировки сборочных заданий](/openapi/dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaDetails).
         <br><br>
         В одном запросе можно удалить идентификаторы маркировки только одного типа. Укажите тип идентификаторов маркировки в запросе:
-          - `imei` — [IMEI](/openapi/orders-dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaImei)
-          - `uin` — [УИН](/openapi/orders-dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaUin)
-          - `gtin` — [GTIN](/openapi/orders-dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaGtin)
-          - `sgtin` — [код маркировки Честного знака](/openapi/orders-dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaSgtin)
-          - `customsDeclaration` — [номер ДТ](/openapi/orders-dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaCustomsDeclaration). При удалении номера ДТ также удаляется код страны происхождения товара — `originCountryCode`
+          - `imei` — [IMEI](/openapi/dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaImei)
+          - `uin` — [УИН](/openapi/dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaUin)
+          - `gtin` — [GTIN](/openapi/dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaGtin)
+          - `sgtin` — [код маркировки Честного знака](/openapi/dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaSgtin)
+          - `customsDeclaration` — [номер ДТ](/openapi/dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaCustomsDeclaration). При удалении номера ДТ также удаляется код страны происхождения товара — `originCountryCode`
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для всех методов <strong>получения и удаления идентификаторов маркировки DBS</strong>:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для всех методов <strong>получения и удаления идентификаторов маркировки DBS</strong>:
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -1298,11 +1474,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/api.BatchError'
-              example:
-                detail: {}
-                origin: dbs-public-api
-                requestId: f1787bd2d1fdс35d6f537316514у4a05
-                title: IncorrectRequest
+              examples:
+                IncorrectRequestBatch:
+                  $ref: '#/components/examples/IncorrectRequestBatch'
         '401':
           $ref: '#/components/responses/401'
         '402':
@@ -1313,11 +1487,15 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/api.BatchError'
-              example:
-                detail: {}
-                origin: dbs-public-api
-                requestId: f1787bd2d1fdс35d6f537316514у4a05
-                title: AccessDenied
+              examples:
+                AccessDeniedBatch:
+                  $ref: '#/components/examples/AccessDeniedBatch'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '409':
           description: Ошибка удаления идентификаторов маркировки
           content:
@@ -1326,6 +1504,7 @@ paths:
                 $ref: '#/components/schemas/api.Error'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbsLabelIdentifiers
   /api/marketplace/v3/dbs/orders/meta/sgtin:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -1344,13 +1523,13 @@ paths:
         - Идентификаторы маркировки DBS
       summary: Закрепить коды маркировки Честного знака за сборочными заданиями
       description: |
-        Метод обновляет код маркировки [Честного знака](https://честныйзнак.рф/) в [идентификаторах маркировки сборочных заданий](/openapi/orders-dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaDetails).<br>
-        Закрепить код маркировки можно только за сборочным заданием в [статусе](/openapi/orders-dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusInfo) `confirm` и если в [идентификаторах маркировки сборочного задания](/openapi/orders-dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaDetails) есть поле `sgtin`.
+        Метод обновляет код маркировки [Честного знака](https://честныйзнак.рф/) в [идентификаторах маркировки сборочных заданий](/openapi/dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaDetails).<br>
+        Закрепить код маркировки можно только за сборочным заданием в [статусе](/openapi/dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusInfo) `confirm` и если в [идентификаторах маркировки сборочного задания](/openapi/dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaDetails) есть поле `sgtin`.
         <br><br>
-        Получить загруженные маркировки можно в [идентификаторах маркировки сборочного задания](/openapi/orders-dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaDetails).
+        Получить загруженные маркировки можно в [идентификаторах маркировки сборочного задания](/openapi/dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaDetails).
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для всех методов <strong>закрепления идентификаторов маркировки DBS</strong>:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для всех методов <strong>закрепления идентификаторов маркировки DBS</strong>:
 
 
         | Тип | Период | Лимит | Интервал | Всплеск |
@@ -1386,11 +1565,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/api.BatchError'
-              example:
-                detail: {}
-                origin: dbs-public-api
-                requestId: f1787bd2d1fdс35d6f537316514у4a05
-                title: IncorrectRequest
+              examples:
+                IncorrectRequestBatch:
+                  $ref: '#/components/examples/IncorrectRequestBatch'
         '401':
           $ref: '#/components/responses/401'
         '402':
@@ -1401,13 +1578,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/api.BatchError'
-              example:
-                detail: {}
-                origin: dbs-public-api
-                requestId: f1787bd2d1fdс35d6f537316514у4a05
-                title: AccessDenied
+              examples:
+                AccessDeniedBatch:
+                  $ref: '#/components/examples/AccessDeniedBatch'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbsLabelIdentifiers
   /api/marketplace/v3/dbs/orders/meta/uin:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -1426,12 +1608,12 @@ paths:
         - Идентификаторы маркировки DBS
       summary: Закрепить УИН за сборочными заданиями
       description: |
-        Метод обновляет УИН, уникальные идентификационные номера, в [идентификаторах маркировки сборочных заданий](/openapi/orders-dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaDetails).
+        Метод обновляет УИН, уникальные идентификационные номера, в [идентификаторах маркировки сборочных заданий](/openapi/dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaDetails).
         У одного сборочного задания может быть только один УИН.<br>
-        Закрепить УИН можно только за сборочным заданием в [статусе](/openapi/orders-dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusInfo) `confirm` и если в [идентификаторах маркировки сборочного задания](/openapi/orders-dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaDetails) есть поле `uin`.
+        Закрепить УИН можно только за сборочным заданием в [статусе](/openapi/dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusInfo) `confirm` и если в [идентификаторах маркировки сборочного задания](/openapi/dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaDetails) есть поле `uin`.
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для всех методов <strong>закрепления идентификаторов маркировки DBS</strong>:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для всех методов <strong>закрепления идентификаторов маркировки DBS</strong>:
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -1463,11 +1645,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/api.BatchError'
-              example:
-                detail: {}
-                origin: dbs-public-api
-                requestId: f1787bd2d1fdс35d6f537316514у4a05
-                title: IncorrectRequest
+              examples:
+                IncorrectRequestBatch:
+                  $ref: '#/components/examples/IncorrectRequestBatch'
         '401':
           $ref: '#/components/responses/401'
         '402':
@@ -1478,11 +1658,15 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/api.BatchError'
-              example:
-                detail: {}
-                origin: dbs-public-api
-                requestId: f1787bd2d1fdс35d6f537316514у4a05
-                title: AccessDenied
+              examples:
+                AccessDeniedBatch:
+                  $ref: '#/components/examples/AccessDeniedBatch'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '409':
           description: Ошибка обновления идентификаторов маркировки
           content:
@@ -1491,6 +1675,7 @@ paths:
                 $ref: '#/components/schemas/api.Error'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbsLabelIdentifiers
   /api/marketplace/v3/dbs/orders/meta/imei:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -1509,12 +1694,12 @@ paths:
         - Идентификаторы маркировки DBS
       summary: Закрепить IMEI за сборочными заданиями
       description: |
-        Метод обновляет IMEI в [идентификаторах маркировки сборочных заданий](/openapi/orders-dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaDetails).<br>
+        Метод обновляет IMEI в [идентификаторах маркировки сборочных заданий](/openapi/dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaDetails).<br>
         У одного сборочного задания может быть только один IMEI. Если у устройства два IMEI — **IMEI** и **IMEI2** или **IMEI1** и **IMEI2** — укажите только **IMEI** или **IMEI1**. **IMEI2** указывать не нужно.<br>
-        Закрепить IMEI можно только за сборочным заданием в [статусе](/openapi/orders-dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusInfo) `confirm` и если в [идентификаторах маркировки сборочного задания](/openapi/orders-dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaDetails) есть поле `imei`.<br>
+        Закрепить IMEI можно только за сборочным заданием в [статусе](/openapi/dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusInfo) `confirm` и если в [идентификаторах маркировки сборочного задания](/openapi/dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaDetails) есть поле `imei`.<br>
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для всех методов <strong>закрепления идентификаторов маркировки DBS</strong>:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для всех методов <strong>закрепления идентификаторов маркировки DBS</strong>:
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -1546,11 +1731,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/api.BatchError'
-              example:
-                detail: {}
-                origin: dbs-public-api
-                requestId: f1787bd2d1fdс35d6f537316514у4a05
-                title: IncorrectRequest
+              examples:
+                IncorrectRequestBatch:
+                  $ref: '#/components/examples/IncorrectRequestBatch'
         '401':
           $ref: '#/components/responses/401'
         '402':
@@ -1561,11 +1744,15 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/api.BatchError'
-              example:
-                detail: {}
-                origin: dbs-public-api
-                requestId: f1787bd2d1fdс35d6f537316514у4a05
-                title: IncorrectRequest
+              examples:
+                IncorrectRequestBatch:
+                  $ref: '#/components/examples/IncorrectRequestBatch'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '409':
           description: Ошибка обновления идентификаторов маркировки
           content:
@@ -1574,6 +1761,7 @@ paths:
                 $ref: '#/components/schemas/api.Error'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbsLabelIdentifiers
   /api/marketplace/v3/dbs/orders/meta/gtin:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -1592,11 +1780,11 @@ paths:
         - Идентификаторы маркировки DBS
       summary: Закрепить GTIN за сборочными заданиями
       description: |
-        Метод обновляет GTIN, уникальный ID товара в Беларуси, в [идентификаторах маркировки сборочных заданий](/openapi/orders-dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaDetails). У одного сборочного задания может быть только один GTIN. <br>
-        Закрепить GTIN можно только за сборочным заданием в [статусе](/openapi/orders-dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusInfo) `confirm` и если в [идентификаторах маркировки сборочного задания](/openapi/orders-dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaDetails) есть поле `gtin`.<br>
+        Метод обновляет GTIN, уникальный ID товара в Беларуси, в [идентификаторах маркировки сборочных заданий](/openapi/dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaDetails). У одного сборочного задания может быть только один GTIN. <br>
+        Закрепить GTIN можно только за сборочным заданием в [статусе](/openapi/dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusInfo) `confirm` и если в [идентификаторах маркировки сборочного задания](/openapi/dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaDetails) есть поле `gtin`.<br>
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для всех методов <strong>закрепления идентификаторов маркировки DBS</strong>:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для всех методов <strong>закрепления идентификаторов маркировки DBS</strong>:
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -1628,11 +1816,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/api.BatchError'
-              example:
-                detail: {}
-                origin: dbs-public-api
-                requestId: f1787bd2d1fdс35d6f537316514у4a05
-                title: IncorrectRequest
+              examples:
+                IncorrectRequestBatch:
+                  $ref: '#/components/examples/IncorrectRequestBatch'
         '401':
           $ref: '#/components/responses/401'
         '402':
@@ -1643,11 +1829,15 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/api.BatchError'
-              example:
-                detail: {}
-                origin: dbs-public-api
-                requestId: f1787bd2d1fdс35d6f537316514у4a05
-                title: AccessDenied
+              examples:
+                AccessDeniedBatch:
+                  $ref: '#/components/examples/AccessDeniedBatch'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '409':
           description: Ошибка обновления идентификаторов маркировки
           content:
@@ -1656,6 +1846,7 @@ paths:
                 $ref: '#/components/schemas/api.Error'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbsLabelIdentifiers
   /api/marketplace/v3/dbs/orders/meta/customs-declaration:
     servers:
       - url: https://marketplace-api.wildberries.ru
@@ -1674,14 +1865,14 @@ paths:
         - Идентификаторы маркировки DBS
       summary: Закрепить номера ДТ за сборочными заданиями
       description: |
-        Метод обновляет номера ДТ — деклараций на товары — и коды стран происхождения товаров в [идентификаторах маркировки сборочных заданий](/openapi/orders-dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaDetails). У одного сборочного задания может быть только один номер ДТ. <br>
+        Метод обновляет номера ДТ — деклараций на товары — и коды стран происхождения товаров в [идентификаторах маркировки сборочных заданий](/openapi/dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaDetails). У одного сборочного задания может быть только один номер ДТ. <br>
         Закрепить номер ДТ можно, только если выполняются все условия:
-          - сборочное задание имеет признак B2B-продажи — `"isB2b":true` в ответе метода [получения новых сборочных заданий](/openapi/orders-dbs#tag/dbsAssemblyOrders/operation/getV3DbsOrdersNew)
-          - сборочное задание находится в [статусах](/openapi/orders-dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusInfo) `confirm` или `deliver`
-          - поле `customsDeclaration` есть в [идентификаторах маркировки сборочных заданий](/openapi/orders-dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaDetails)
+          - сборочное задание имеет признак B2B-продажи — `"isB2b":true` в ответе метода [получения новых сборочных заданий](/openapi/dbs#tag/dbsAssemblyOrders/operation/getV3DbsOrdersNew)
+          - сборочное задание находится в [статусах](/openapi/dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersStatusInfo) `confirm` или `deliver`
+          - поле `customsDeclaration` есть в [идентификаторах маркировки сборочных заданий](/openapi/dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaDetails)
 
         <div class="description_limit">
-        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один аккаунт продавца для всех методов <strong>закрепления идентификаторов маркировки DBS</strong>:
+        <a href="/openapi/api-information#tag/introduction/Limity-zaprosov">Лимит запросов</a> на один профиль продавца для всех методов <strong>закрепления идентификаторов маркировки DBS</strong>:
 
         | Период | Лимит | Интервал | Всплеск |
         | --- | --- | --- | --- |
@@ -1751,7 +1942,20 @@ paths:
         '402':
           $ref: '#/components/responses/402'
         '403':
-          $ref: '#/components/responses/AccessDenied'
+          description: Доступ запрещён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                AccessDenied:
+                  $ref: '#/components/examples/AccessDenied'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Response4XX'
+              examples:
+                Response403TokenCategory:
+                  $ref: '#/components/examples/Response403TokenCategory'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -1765,6 +1969,7 @@ paths:
                   $ref: '#/components/examples/FailedToUpdateMeta'
         '429':
           $ref: '#/components/responses/429'
+      x-tagKey: dbsLabelIdentifiers
 components:
   securitySchemes:
     HeaderApiKey:
@@ -1829,6 +2034,43 @@ components:
               currencyCode: 643
               convertedCurrencyCode: 643
             isError: false
+    AccessDenied:
+      value:
+        code: AccessDenied
+        message: ''
+    AccessDeniedBatch:
+      value:
+        detail: {}
+        origin: dbs-public-api
+        requestId: f1787bd2d1fdс35d6f537316514у4a05
+        title: AccessDenied
+    IncorrectRequestBatch:
+      value:
+        detail: {}
+        origin: dbs-public-api
+        requestId: f1787bd2d1fdс35d6f537316514у4a05
+        title: IncorrectRequest
+    Response403TokenCategory:
+      value:
+        status: 403
+        statusText: Forbidden
+        title: Forbidden
+        detail: scope is not allowed for this resource
+        requestId: 2dbf6fc9-bad8-4ef9-a058-c938a8553ba5
+        origin: ag-marketplace
+        timestamp: '2026-09-03T13:55:15Z'
+      description: Неверная категория токена
+    Response403TokenType:
+      value:
+        title: forbidden
+        detail: base token is not allowed
+        code: base token is not allowed for this path
+        requestId: 722199b2e15bbca48cc1d488a7989976
+        origin: ag-marketplace
+        status: 403
+        statusText: Forbidden
+        timestamp: '2026-05-25T02:47:09Z'
+      description: Неверный тип токена
   responses:
     '401':
       description: Не авторизован
@@ -1867,7 +2109,7 @@ components:
             detail: 'token problem; token is malformed: could not base64 decode signature: illegal base64 data at input byte 84'
             code: 07e4668e--a53a3d31f8b0-[UK-oWaVDUqNrKG]; 03bce=277; 84bd353bf-75
             requestId: 7b80742415072fe8b6b7f7761f1d1211
-            origin: s2s-api-auth-catalog
+            origin: ag-marketplace
             status: 401
             statusText: Unauthorized
             timestamp: '2024-09-30T06:52:38Z'
@@ -1924,7 +2166,7 @@ components:
             detail: limited by c122a060-a7fb-4bb4-abb0-32fd4e18d489
             code: 07e4668e-ac2242c5c8c5-[UK-4dx7JUdskGZ]
             requestId: 9d3c02cc698f8b041c661a7c28bed293
-            origin: s2s-api-auth-catalog
+            origin: ag-marketplace
             status: 429
             statusText: Too Many Requests
             timestamp: '2024-09-30T06:52:38Z'
@@ -1943,26 +2185,6 @@ components:
           example:
             code: NotFound
             message: ''
-    AccessDenied:
-      description: Доступ запрещён
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Error'
-          example:
-            code: AccessDenied
-            message: ''
-    AccessDeniedBatch:
-      description: Доступ запрещён
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/api.BatchError'
-          example:
-            detail: {}
-            origin: dbs-public-api
-            requestId: f1787bd2d1fdс35d6f537316514у4a05
-            title: AccessDenied
   schemas:
     api.OrdersFinalPriceResponse:
       type: object
@@ -1981,6 +2203,7 @@ components:
       type: object
       required:
         - orderId
+        - isError
       properties:
         orderId:
           description: ID сборочного задания
@@ -1990,11 +2213,11 @@ components:
           description: |
             Данные сборочного задания.
             <br><br>
-            Если `"data":{}`, данные формируются. Повторите запрос позднее. Максимальное время формирования данных около 3 минут.
+            Если `"data":{}`, данные формируются. Повторите запрос позднее. Максимальное время формирования данных около 1 минуты.
             <br><br>
             Если `data` отсутствует, данных по сборочному заданию не предусмотрено. Используйте данные из ответов методов:
-              - [Получить список новых сборочных заданий](/docs/openapi/orders-dbs#tag/dbsAssemblyOrders/operation/getV3DbsOrdersNew)
-              - [Получить информацию о завершенных сборочных заданиях](/docs/openapi/orders-dbs#tag/dbsAssemblyOrders/operation/getV3DbsOrders)
+              - [Получить список новых сборочных заданий](/docs/openapi/dbs#tag/dbsAssemblyOrders/operation/getV3DbsOrdersNew)
+              - [Получить информацию о завершенных сборочных заданиях](/docs/openapi/dbs#tag/dbsAssemblyOrders/operation/getV3DbsOrders)
           type: object
           nullable: false
           properties:
@@ -2040,7 +2263,7 @@ components:
         groups:
           type: array
           maxItems: 1000
-          description: Список значений `groupId`. Можно получить из [новых](./orders-dbs#tag/dbsAssemblyOrders/operation/getV3DbsOrdersNew) и [завершенных](./orders-dbs#tag/dbsAssemblyOrders/operation/getV3DbsOrders) сборочных заданий
+          description: Список значений `groupId`. Можно получить из [новых](./dbs#tag/dbsAssemblyOrders/operation/getV3DbsOrdersNew) и [завершенных](./dbs#tag/dbsAssemblyOrders/operation/getV3DbsOrders) сборочных заданий
           items:
             type: string
       example:
@@ -2080,6 +2303,12 @@ components:
       nullable: true
       items:
         type: object
+        required:
+          - groupID
+          - deliveryCost
+          - convertedDeliveryCost
+          - currencyCode
+          - convertedCurrencyCode
         properties:
           groupID:
             description: ID группы сборочных заданий
@@ -2124,6 +2353,33 @@ components:
       example: 13833711
     OrderNewDBS:
       type: object
+      required:
+        - salePrice
+        - requiredMeta
+        - options
+        - address
+        - comment
+        - orderUid
+        - groupId
+        - article
+        - colorCode
+        - rid
+        - createdAt
+        - deliveryType
+        - wbStickerId
+        - skus
+        - id
+        - warehouseId
+        - nmId
+        - chrtId
+        - price
+        - finalPrice
+        - convertedFinalPrice
+        - convertedPrice
+        - currencyCode
+        - convertedCurrencyCode
+        - cargoType
+        - isZeroOrder
       properties:
         salePrice:
           description: |
@@ -2132,7 +2388,7 @@ components:
           nullable: true
           example: 504658
         requiredMeta:
-          description: Список идентификаторов маркировки, доступных для сборочного задания. [Указывать IMEI](./orders-dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaImei) обязательно для [предмета](./work-with-products#tag/categoriesSubcategoriesAndCharacteristics/paths/~1content~1v2~1object~1all/get) `Смартфоны`, `"subjectId":515`
+          description: Список идентификаторов маркировки, доступных для сборочного задания. [Указывать IMEI](./dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaImei) обязательно для [предмета](./item-management#tag/categoriesSubcategoriesAndCharacteristics/operation/getV2ObjectAll) `Смартфоны`, `"subjectId":515`
           type: array
           nullable: true
           items:
@@ -2148,6 +2404,8 @@ components:
         options:
           type: object
           description: Опции заказа
+          required:
+            - isB2b
           properties:
             isB2b:
               type: boolean
@@ -2200,15 +2458,15 @@ components:
           description: |
             Уникальный ID заказа. <br>
             Примечание: `rid` — это `srid` в ответах методов:
-              - [Заявки покупателей на возврат](./user-communication#tag/buyersReturns/operation/getV1Claims)
+              - [Заявки покупателей на возврат](./customer-communication#tag/buyersReturns/operation/getV1Claims)
               - [Лента заказов](./analytics#tag/orderFeed/operation/postV1OrderFeed)
               - [Заказы](./reports#tag/mainReports/operation/getV1SupplierOrders)
               - [Продажи](./reports#tag/mainReports/operation/getV1SupplierSales)
               - [Отчёт о возвратах и перемещении товаров](./reports#tag/returnsAndItemMovementReport)
-              - [Детализации к отчётам реализации по ID отчётов](./financial-reports-and-accounting#tag/financialReports/operation/postV1SalesReportsDetailedReportId)
-              - [Детализации к отчётам реализации за период](./financial-reports-and-accounting#tag/financialReports/operation/postV1SalesReportsDetailed)
-              - [Детализации к отчётам об издержках на приём платежей по ID отчётов](./financial-reports-and-accounting#tag/financialReports/operation/postV1AcquiringDetailedReportId)
-              - [Детализации к отчётам об издержках на приём платежей за период](./financial-reports-and-accounting#tag/financialReports/operation/postV1AcquiringDetailed)
+              - [Детализации к отчётам реализации по ID отчётов](./documents-and-accounting#tag/financialReports/operation/postV1SalesReportsDetailedReportId)
+              - [Детализации к отчётам реализации за период](./documents-and-accounting#tag/financialReports/operation/postV1SalesReportsDetailed)
+              - [Детализации к отчётам об издержках на приём платежей по ID отчётов](./documents-and-accounting#tag/financialReports/operation/postV1AcquiringDetailedReportId)
+              - [Детализации к отчётам об издержках на приём платежей за период](./documents-and-accounting#tag/financialReports/operation/postV1AcquiringDetailed)
           example: f884001e44e511edb8780242ac120002
         createdAt:
           type: string
@@ -2253,6 +2511,7 @@ components:
           example: 123456789
         chrtId:
           type: integer
+          format: uint64
           nullable: false
           description: ID размера товара в системе WB
           example: 987654321
@@ -2269,7 +2528,7 @@ components:
             <br>
             Предоставляется в информационных целях.
             <br><br>
-            Используйте значение поля `finalPrice`, только если в ответе метода [POST /api/marketplace/v3/dbs/orders/final-price](./docs/openapi/orders-dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersFinalPrice) вернулось `"data": null`. Во всех остальных случаях используйте значение поля `originalFinalPrice` из ответа того же метода
+            Используйте значение поля `finalPrice`, только если в ответе метода получения [цен продавца и сумм к оплате](./dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersFinalPrice) вернулось `"data": null`. Во всех остальных случаях используйте значение поля `originalFinalPrice` из ответа того же метода
           type: integer
           example: 1014
         convertedFinalPrice:
@@ -2278,7 +2537,7 @@ components:
             <br>
             Предоставляется в информационных целях.
             <br><br>
-            Используйте значение поля `convertedFinalPrice`, только если в ответе метода [POST /api/marketplace/v3/dbs/orders/final-price](./docs/openapi/orders-dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersFinalPrice) вернулось `"data": null`. Во всех остальных случаях используйте значение поля `convertedOriginalFinalPrice` из ответа того же метода
+            Используйте значение поля `convertedFinalPrice`, только если в ответе метода получения [цен продавца и сумм к оплате](./dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersFinalPrice) вернулось `"data": null`. Во всех остальных случаях используйте значение поля `convertedOriginalFinalPrice` из ответа того же метода
           type: integer
           example: 1014
         convertedPrice:
@@ -2324,11 +2583,41 @@ components:
           example: 123456
     OrderDBS:
       type: object
+      required:
+        - options
+        - address
+        - comment
+        - orderUid
+        - groupId
+        - article
+        - colorCode
+        - rid
+        - createdAt
+        - deliveryType
+        - scanPrice
+        - wbStickerId
+        - skus
+        - id
+        - warehouseId
+        - nmId
+        - chrtId
+        - price
+        - finalPrice
+        - convertedFinalPrice
+        - convertedPrice
+        - currencyCode
+        - convertedCurrencyCode
+        - cargoType
+        - isZeroOrder
       properties:
         address:
           type: object
           nullable: true
           description: Адрес покупателя для доставки. При доставке заказов в ПВЗ указан адрес ПВЗ
+          required:
+            - fullAddress
+            - longitude
+            - latitude
           properties:
             fullAddress:
               description: Адрес доставки
@@ -2387,15 +2676,15 @@ components:
           description: |
             Уникальный ID заказа. <br>
             Примечание: `rid` — это `srid` в ответах методов:
-              - [Заявки покупателей на возврат](./user-communication#tag/buyersReturns/operation/getV1Claims)
+              - [Заявки покупателей на возврат](./customer-communication#tag/buyersReturns/operation/getV1Claims)
               - [Лента заказов](./analytics#tag/orderFeed/operation/postV1OrderFeed)
               - [Заказы](./reports#tag/mainReports/operation/getV1SupplierOrders)
               - [Продажи](./reports#tag/mainReports/operation/getV1SupplierSales)
               - [Отчёт о возвратах и перемещении товаров](./reports#tag/returnsAndItemMovementReport)
-              - [Детализации к отчётам реализации по ID отчётов](./financial-reports-and-accounting#tag/financialReports/operation/postV1SalesReportsDetailedReportId)
-              - [Детализации к отчётам реализации за период](./financial-reports-and-accounting#tag/financialReports/operation/postV1SalesReportsDetailed)
-              - [Детализации к отчётам об издержках на приём платежей по ID отчётов](./financial-reports-and-accounting#tag/financialReports/operation/postV1AcquiringDetailedReportId)
-              - [Детализации к отчётам об издержках на приём платежей за период](./financial-reports-and-accounting#tag/financialReports/operation/postV1AcquiringDetailed)
+              - [Детализации к отчётам реализации по ID отчётов](./documents-and-accounting#tag/financialReports/operation/postV1SalesReportsDetailedReportId)
+              - [Детализации к отчётам реализации за период](./documents-and-accounting#tag/financialReports/operation/postV1SalesReportsDetailed)
+              - [Детализации к отчётам об издержках на приём платежей по ID отчётов](./documents-and-accounting#tag/financialReports/operation/postV1AcquiringDetailedReportId)
+              - [Детализации к отчётам об издержках на приём платежей за период](./documents-and-accounting#tag/financialReports/operation/postV1AcquiringDetailed)
           example: f884001e44e511edb8780242ac120002
         createdAt:
           type: string
@@ -2428,6 +2717,7 @@ components:
           example: 12345678
         chrtId:
           type: integer
+          format: uint64
           nullable: false
           description: ID размера товара в системе WB
           example: 987654321
@@ -2464,7 +2754,7 @@ components:
             <br>
             Предоставляется в информационных целях.
             <br><br>
-            Используйте значение поля `convertedFinalPrice`, только если в ответе метода [POST /api/marketplace/v3/dbs/orders/final-price](./docs/openapi/orders-dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersFinalPrice) вернулось `"data": null`. Во всех остальных случаях используйте значение поля `convertedOriginalFinalPrice` из ответа того же метода
+            Используйте значение поля `convertedFinalPrice`, только если в ответе метода получения [цен продавца и сумм к оплате](./dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersFinalPrice) вернулось `"data": null`. Во всех остальных случаях используйте значение поля `convertedOriginalFinalPrice` из ответа того же метода
           type: integer
           example: 1014
         finalPrice:
@@ -2475,7 +2765,7 @@ components:
             <br>
             Предоставляется в информационных целях.
             <br><br>
-            Используйте значение поля `finalPrice`, только если в ответе метода [POST /api/marketplace/v3/dbs/orders/final-price](./docs/openapi/orders-dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersFinalPrice) вернулось `"data": null`. Во всех остальных случаях используйте значение поля `originalFinalPrice` из ответа того же метода
+            Используйте значение поля `finalPrice`, только если в ответе метода получения [цен продавца и сумм к оплате](./dbs#tag/dbsAssemblyOrders/operation/postV3DbsOrdersFinalPrice) вернулось `"data": null`. Во всех остальных случаях используйте значение поля `originalFinalPrice` из ответа того же метода
           type: integer
           example: 1014
         cargoType:
@@ -2509,6 +2799,16 @@ components:
           nullable: false
           example: 123456
     DbsOnlyClientInfo:
+      required:
+        - replacementPhone
+        - phone
+        - firstName
+        - fullName
+        - additionalPhones
+        - replacementAdditionalPhones
+        - additionalPhoneCodes
+        - orderID
+        - phoneCode
       properties:
         replacementPhone:
           type: string
@@ -2516,6 +2816,15 @@ components:
             Подменный номер для связи с покупателем. <br>
             Пустое значение `""` указывает, что номер еще не назначен <br>
           example: '79871234567'
+          nullable: false
+        phone:
+          type: string
+          description: |
+            Резервный подменный номер телефона для связи с покупателем. <br>
+            Используйте, если недоступен основной номер из `replacementPhone`.
+            Чтобы позвонить покупателю, наберите этот номер и добавочный код из `phoneCode`. <br>
+            Пустое значение `""` указывает, что номер ещё не назначен
+          example: '+79871234567'
           nullable: false
         firstName:
           type: string
@@ -2526,24 +2835,34 @@ components:
           description: Полное имя, используется для оформления документов. Например, документы на автомобиль
           example: Иван Иван Иванович
           nullable: false
+        additionalPhones:
+          nullable: false
+          type: array
+          items:
+            type: string
+            example: '79871234567'
+          description: |
+            Дополнительные номера телефонов для связи с покупателем. <br>
+            Используйте, чтобы позвонить покупателю, если недоступен основной номер из `phone`. <br>
+            Пустое значение означает, что номер не указан
+        replacementAdditionalPhones:
+          nullable: false
+          type: array
+          items:
+            type: string
+            example: '79871234567'
+          description: |
+            Дополнительные подменные номера телефонов для связи с покупателем.<br>
+            Пустое значение означает, что номер не указан
         orderID:
           type: integer
           description: ID сборочного задания
           example: 134567
-        phone:
-          type: string
-          description: |
-            Резервный подменный номер телефона для связи с покупателем. <br>
-            Используйте, если недоступен основной номер из `replacementPhone`.
-            Чтобы позвонить покупателю, наберите этот номер и добавочный код из `phoneCode`. <br>
-            Пустое значение `""` указывает, что номер ещё не назначен
-          example: '+79871234567'
-          nullable: false
         phoneCode:
           type: integer
           description: |
             Добавочный код. <br>
-            Пустое значение `""` указывает, что код ещё не назначен
+            Значение `0` указывает, что код ещё не назначен
           example: 1234567
           nullable: false
         additionalPhoneCodes:
@@ -2560,6 +2879,8 @@ components:
             - '65498'
       type: object
     DbsOnlyClientInfoResp:
+      required:
+        - orders
       properties:
         orders:
           nullable: true
@@ -2570,11 +2891,21 @@ components:
       type: object
     DeliveryDatesInfoResp:
       type: object
+      required:
+        - orders
       properties:
         orders:
           type: array
           items:
             type: object
+            required:
+              - dTimeFrom
+              - dTimeTo
+              - dTimeFromOld
+              - dTimeToOld
+              - dDateOld
+              - dDate
+              - id
             properties:
               dTimeFrom:
                 type: string
@@ -2769,6 +3100,9 @@ components:
             type: integer
     api.StatusSetResponses:
       type: object
+      required:
+        - requestId
+        - results
       example:
         requestId: 03615778-eb9e-4f55-b4Of-fd3ac0fad2сc
         results:
@@ -2790,6 +3124,9 @@ components:
             $ref: '#/components/schemas/api.StatusSetResponse'
     api.StatusSetResponse:
       type: object
+      required:
+        - orderId
+        - isError
       properties:
         errors:
           items:
@@ -2806,6 +3143,9 @@ components:
           example: 123456
     api.StatusSetDeliverResponses:
       type: object
+      required:
+        - requestId
+        - results
       example:
         requestId: 03615778-eb9e-4f55-b4Of-fd3ac0fad2сc
         results:
@@ -2836,6 +3176,9 @@ components:
             $ref: '#/components/schemas/api.StatusSetDeliverResponse'
     api.StatusSetDeliverResponse:
       type: object
+      required:
+        - orderId
+        - isError
       properties:
         errors:
           items:
@@ -2854,6 +3197,7 @@ components:
       type: object
       required:
         - requestId
+        - orders
       properties:
         requestId:
           type: string
@@ -2866,6 +3210,8 @@ components:
             type: object
             required:
               - isError
+              - metaDetails
+              - orderId
             properties:
               orderId:
                 type: integer
@@ -2895,18 +3241,22 @@ components:
                 description: Идентификаторы маркировки и статусы их валидации
                 items:
                   type: object
+                  required:
+                    - key
+                    - value
+                    - decision
                   properties:
                     key:
                       type: string
                       example: sgtin
                       description: |
                         Идентификатор маркировки:
-                          - `imei` — [IMEI](./orders-dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaImei)
-                          - `uin` — [УИН](./orders-dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaUin)
-                          - `gtin` — [GTIN](./orders-dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaGtin)
-                          - `sgtin` — [код маркировки](./orders-dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaSgtin)
-                          - `customsDeclaration` — [номер ДТ](./orders-dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaCustomsDeclaration)
-                          - `originCountryCode` — [числовой код страны происхождения](./orders-dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaCustomsDeclaration) из [Общероссийского классификатора стран мира](https://esnsi.gosuslugi.ru/classifiers/16269) post)
+                          - `imei` — [IMEI](./dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaImei)
+                          - `uin` — [УИН](./dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaUin)
+                          - `gtin` — [GTIN](./dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaGtin)
+                          - `sgtin` — [код маркировки](./dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaSgtin)
+                          - `customsDeclaration` — [номер ДТ](./dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaCustomsDeclaration)
+                          - `originCountryCode` — [числовой код страны происхождения](./dbs#tag/dbsLabelIdentifiers/operation/postV3DbsOrdersMetaCustomsDeclaration) из [Общероссийского классификатора стран мира](https://esnsi.gosuslugi.ru/classifiers/16269) post)
                     value:
                       type: string
                       nullable: true
@@ -2956,6 +3306,8 @@ components:
                           - `filled` — Валидация пройдена
     api.OrderStatusesV2:
       type: object
+      required:
+        - orders
       example:
         orders:
           - supplierStatus: confirm
@@ -2976,6 +3328,11 @@ components:
             $ref: '#/components/schemas/api.OrderStatusV2'
     api.OrderStatusV2:
       type: object
+      required:
+        - errors
+        - orderId
+        - supplierStatus
+        - wbStatus
       properties:
         errors:
           description: Информация об ошибке
@@ -3105,6 +3462,9 @@ components:
                 example: sgtinEmitted
       type: object
     api.BatchErrorResponse:
+      required:
+        - detail
+        - code
       properties:
         code:
           type: integer
@@ -3147,6 +3507,7 @@ components:
       type: object
       required:
         - requestId
+        - results
       example:
         requestId: 03615778-eb9e-4f55-b4O4-fd3ac0fad2сc
         results:
@@ -3199,6 +3560,10 @@ components:
           example: 123456
     api.B2bClientInfo:
       type: object
+      required:
+        - orgName
+        - inn
+        - kpp
       description: Данные покупателя B2B
       properties:
         inn:
@@ -3210,39 +3575,39 @@ components:
         orgName:
           type: string
           description: Наименование организации
-    Response403General:
+    Response4XX:
       type: object
+      required:
+        - title
+        - detail
+        - requestId
+        - origin
+        - status
+        - statusText
+        - timestamp
       properties:
         title:
           type: string
           description: Заголовок ошибки
-          example: forbidden
         detail:
           type: string
           description: Детали ошибки
-          example: base token is not allowed
         code:
           type: string
           description: Внутренний код ошибки
-          example: base token is not allowed for this path
         requestId:
           type: string
           description: ID запроса
-          example: 722199b2e15bbca48cc1d488a7989976
         origin:
           type: string
           description: ID внутреннего сервиса WB
-          example: s2s-finance
         status:
           type: number
           description: HTTP статус-код
-          example: 403
         statusText:
           type: string
           description: Расшифровка HTTP статус-кода
-          example: Forbidden
         timestamp:
           type: string
           format: date-time
           description: Дата и время запроса
-          example: '2026-05-25T02:47:09Z'

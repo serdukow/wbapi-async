@@ -59,10 +59,6 @@ class CrossborderTurkeyClientInfo(WBModel):
     """Отчество клиента"""
     order_id: int | None = _field(default=None, name="orderID")
     """Номер заказа"""
-    phone: str | None = _field(default=None)
-    """Телефон для связи с клиентом"""
-    phone_code: str | None = _field(default=None, name="phoneCode")
-    """Не используется"""
 
 
 class CrossborderTurkeyClientInfoResp(WBModel):
@@ -102,6 +98,9 @@ class GetOrdersStatusResponseOrdersItem(WBModel):
     """ID сборочного задания"""
     is_cancellable: bool | None = _field(default=None, name="isCancellable")
     """Доступна ли отмена сборочного задания: - `false` — недоступна - `true` — доступна"""
+    is_transferable: bool | None = _field(default=None, name="isTransferable")
+    """Можно ли перевести сборочное задание из доставки на сборку: - `false` — нет - `true` — да …
+    """
     supplier_status: str | None = _field(default=None, name="supplierStatus")
     """Статус сборочного задания, установленный продавцом"""
     wb_status: str | None = _field(default=None, name="wbStatus")
@@ -277,7 +276,15 @@ class GetSuppliesTrbxStickersBody(WBModel):
 
 class GetSuppliesTrbxStickersResponse(WBModel):
     stickers: list[TrbxStickers] | None = _field(default=None)
-    """Не менее 1 элемент"""
+
+
+class GetSuppliesWaybillStatusRequest(WBModel):
+    supply_ids: list[str] | None = _field(default=None, name="supplyIds")
+    """ID поставок"""
+
+
+class GetSuppliesWaybillStatusResponse(WBModel):
+    results: list[SupplyWaybillStatus] | None = _field(default=None)
 
 
 class Order(WBModel):
@@ -344,6 +351,8 @@ class Order(WBModel):
     """Список баркодов"""
     supply_id: str | None = _field(default=None, name="supplyId")
     """ID поставки. Возвращается, если заказ закреплён за поставкой"""
+    track_number: str | None = _field(default=None, name="trackNumber")
+    """Трек-номер для трансграничной поставки"""
     warehouse_id: int | None = _field(default=None, name="warehouseId")
     """ID склада продавца, на который поступило сборочное задание"""
 
@@ -361,8 +370,8 @@ class OrderAddress(WBModel):
 
 class OrderNew(WBModel):
     address: OrderNewAddress | None = _field(default=None)
-    """Точный адрес покупателя для доставки, если применимо. Из-за особенностей адреса некоторые
-    поля могут быть пустыми
+    """Точный адрес покупателя для доставки. Указывается только для продавцов из Турции, в
+    остальных случаях возвращается `null`
     """
     article: str | None = _field(default=None)
     """Артикул продавца"""
@@ -446,8 +455,7 @@ class OrderNew(WBModel):
     всегда будет возвращаться `null`. Предоставляется в информационных це …
     """
     seller_date: str | None = _field(default=None, name="sellerDate")
-    """Рекомендуемая дата доставки СГТ в сортировочный центр или на склад. Поле отображается для
-    сборочных заданий со сверхгабаритными товарами `СГТ`, `cargoType: 2`
+    """Дата, когда нужно отгрузить сверхгабаритный товар (СГТ) на склад. Часовой пояс — UTC+3. …
     """
     skus: list[str] | None = _field(default=None)
     """Список баркодов"""
@@ -456,7 +464,7 @@ class OrderNew(WBModel):
 
 
 class OrderNewAddress(WBModel):
-    """Точный адрес покупателя для доставки, если применимо. Из-за особенностей адреса некоторы"""
+    """Точный адрес покупателя для доставки. <br>"""
 
     full_address: str | None = _field(default=None, name="fullAddress")
     """Адрес доставки"""
@@ -517,15 +525,6 @@ class PassOffice(WBModel):
     """ID"""
     name: str | None = _field(default=None)
     """Название"""
-
-
-class ReplyBatchError(WBModel):
-    """Детали ошибки"""
-
-    code: int | None = _field(default=None)
-    """Код ошибки"""
-    detail: str | None = _field(default=None)
-    """Дополнительная информация об ошибке"""
 
 
 class SetMetaCustomsDeclarationBody(WBModel):
@@ -632,17 +631,53 @@ class Supply(WBModel):
     recommended_wh_id: int | None = _field(default=None, name="recommendedWhId")
     """ID рекомендуемого склада для приёмки поставки для Москвы и МО. …"""
     scan_dt: str | None = _field(default=None, name="scanDt")
-    """Дата сканирования поставки или первого заказа (RFC3339)"""
+    """Дата сканирования поставки (RFC3339).Если `"scanDt":null`, поставка не сканировалась"""
     shipping_dt: str | None = _field(default=None, name="shippingDt")
     """Планируемая дата отгрузки поставки, формат `YYYY-MM-DD`"""
     shipping_point_id: int | None = _field(default=None, name="shippingPointId")
     """ID пункта отгрузки. Можно получить в методе получения пунктов отгрузки поставок"""
     shipping_type: str | None = _field(default=None, name="shippingType")
     """Способ доставки до пункта отгрузки:   - `selfShipping` — доставка силами продавца …"""
+    spot_available: bool | None = _field(default=None, name="spotAvailable")
+    """Доступен ли СПОТ для этой поставки:   - `true` — да   - `false` — нет"""
     waybill_uuid: str | None = _field(default=None, name="waybillUuid")
     """ID ЭТрН — электронной транспортной накладной. Обязателен при
     `"shippingType":"transportCompany"`
     """
+
+
+class SupplyDispatchPoint(WBModel):
+    """Данные пункта отгрузки"""
+
+    address: str | None = _field(default=None)
+    """Адрес"""
+    available: bool | None = _field(default=None)
+    """Доступен ли пункт для отгрузки поставки:   - `true` — доступен   - `false` — недоступен.
+    Возвращается для ПВЗ, если ПВЗ перегружен в планируемую дату отгрузки
+    """
+    city: str | None = _field(default=None)
+    """Населённый пункт"""
+    fulfillment: bool | None = _field(default=None)
+    """Услуга **Фулфилмент в СЦ** для поставки по модели FBS:   - `true` — доступна   - `false` —
+    недоступна
+    """
+    id: int | None = _field(default=None)
+    """ID пункта отгрузки"""
+    latitude: float | None = _field(default=None)
+    """Широта"""
+    longitude: float | None = _field(default=None)
+    """Долгота"""
+    name: str | None = _field(default=None)
+    """Название"""
+    office_type: str | None = _field(default=None, name="officeType")
+    """Тип пункта отгрузки:   - `sc` — сортировочный центр   - `sw` — склад   - `pp` — пункт выдачи
+    заказов (ПВЗ)   - `pfc` — партнёрский фулфилмент-центр (ПФЦ) …
+    """
+
+
+class SupplyDispatchPointsResponse(WBModel):
+    shipping_points: list[SupplyDispatchPoint] | None = _field(default=None, name="shippingPoints")
+    """Список пунктов отгрузки для указанной поставки"""
 
 
 class SupplyTrbx(WBModel):
@@ -650,11 +685,37 @@ class SupplyTrbx(WBModel):
     """ID грузоместа"""
 
 
+class SupplyWaybillStatus(WBModel):
+    error: SupplyWaybillStatusError | None = _field(default=None)
+    """Ошибка обработки запроса для поставки. Возможные варианты ошибок:   - `400
+    IncorrectRequestBody` — некорректный ID поставки …
+    """
+    status: str | None = _field(default=None)
+    """Статус обработки ЭТрН:   - `processing` — в обработке   - `complete` — обработка завершена
+    - `error` — ошибка обработки или подписи …
+    """
+    success: bool | None = _field(default=None)
+    """Успешна ли обработка запроса для данной поставки. Может быть только `true`"""
+    supply_id: str | None = _field(default=None, name="supplyId")
+    """ID поставки"""
+    waybill_uuid: str | None = _field(default=None, name="waybillUuid")
+    """ID ЭТрН"""
+
+
+class SupplyWaybillStatusError(WBModel):
+    """Ошибка обработки запроса для поставки. Возможные варианты ошибок:"""
+
+    code: int | None = _field(default=None)
+    """Код ошибки"""
+    detail: str | None = _field(default=None)
+    """Дополнительная информация об ошибке"""
+
+
 class TrbxStickers(WBModel):
     barcode: str | None = _field(default=None)
     """Закодированное значение стикера"""
     file: str | None = _field(default=None)
-    """Полное представление стикера в заданном формате (кодировка base64)"""
+    """Полное представление стикера в заданном формате"""
 
 
 class UpdatePassesBody(WBModel):
@@ -697,13 +758,26 @@ class UpdateSettingsAutoreturnsItemResponseResultsItem(WBModel):
     """- `true` — настройки автовозврата товара обновлены"""
 
 
+class UpdateSuppliesDispatchMethodResponse(WBModel):
+    results: list[UpdatedSuppliesDispatchMethod] | None = _field(default=None)
+
+
 class UpdateSuppliesOrderBody(WBModel):
     orders: list[int] | None = _field(default=None)
     """ID сборочных заданий"""
 
 
-class UpdateSuppliesResponse(WBModel):
-    results: list[UpdatedSupplies] | None = _field(default=None)
+class UpdateSuppliesOrdersTransferBody(WBModel):
+    new_supply_id: str | None = _field(default=None, name="newSupplyId")
+    """ID поставки, в которую будут перемещены сборочные задания. Поставка не должна быть в
+    доставке
+    """
+    order_ids: list[int] | None = _field(default=None, name="orderIds")
+    """Список ID сборочных заданий, которые нужно перевести на сборку"""
+
+
+class UpdateSuppliesWaybillResponse(WBModel):
+    results: list[UpdatedSuppliesWaybill] | None = _field(default=None)
 
 
 class UpdateSupplyShippingMethod(WBModel):
@@ -724,15 +798,48 @@ class UpdateSupplyWaybill(WBModel):
     """ID ЭТрН"""
 
 
-class UpdatedSupplies(WBModel):
+class UpdatedSuppliesDispatchMethod(WBModel):
     """Результат обработки запроса для одной поставки"""
 
-    error: ReplyBatchError | None = _field(default=None)
-    """Детали ошибки"""
+    error: UpdatedSuppliesDispatchMethodError | None = _field(default=None)
+    """Ошибка обработки запроса для поставки. Возможные варианты ошибок:   - `400
+    IncorrectRequestBody`:     - некорректный ID поставки …
+    """
     success: bool | None = _field(default=None)
     """Успешна ли обработка запроса для данной поставки. Может быть только `true`"""
     supply_id: str | None = _field(default=None, name="supplyId")
     """ID поставки"""
+
+
+class UpdatedSuppliesDispatchMethodError(WBModel):
+    """Ошибка обработки запроса для поставки. Возможные варианты ошибок:"""
+
+    code: int | None = _field(default=None)
+    """Код ошибки"""
+    detail: str | None = _field(default=None)
+    """Дополнительная информация об ошибке"""
+
+
+class UpdatedSuppliesWaybill(WBModel):
+    """Результат обработки запроса для одной поставки"""
+
+    error: UpdatedSuppliesWaybillError | None = _field(default=None)
+    """Ошибка обработки запроса для поставки. Возможные варианты ошибок:   - `400
+    IncorrectRequestBody`:     - некорректный ID поставки …
+    """
+    success: bool | None = _field(default=None)
+    """Успешна ли обработка запроса для данной поставки. Может быть только `true`"""
+    supply_id: str | None = _field(default=None, name="supplyId")
+    """ID поставки"""
+
+
+class UpdatedSuppliesWaybillError(WBModel):
+    """Ошибка обработки запроса для поставки. Возможные варианты ошибок:"""
+
+    code: int | None = _field(default=None)
+    """Код ошибки"""
+    detail: str | None = _field(default=None)
+    """Дополнительная информация об ошибке"""
 
 
 class V3ArchiveOrder(WBModel):
@@ -747,7 +854,7 @@ class V3ArchiveOrder(WBModel):
     created_at: str | None = _field(default=None, name="createdAt")
     """Дата создания заказа"""
     cross_border: V3ArchiveOrderCrossBorder | None = _field(default=None, name="crossBorder")
-    """Информация о заказе по модели кроссбордер"""
+    """Информация о трансграничной поставке"""
     cross_border_type: str | None = _field(default=None, name="crossBorderType")
     """Тип сборочного задания:   - `local` — внутренняя поставка   - `crossBorder` — трансграничная
     поставка
@@ -787,7 +894,7 @@ class V3ArchiveOrder(WBModel):
 
 
 class V3ArchiveOrderCrossBorder(WBModel):
-    """Информация о заказе по модели кроссбордер"""
+    """Информация о трансграничной поставке"""
 
     parcel: str | None = _field(default=None)
     """ID посылки"""
@@ -892,3 +999,31 @@ class V3OrdersMetaAPI(WBModel):
 class V3SupplyOrderIDsAPI(WBModel):
     order_ids: list[int] | None = _field(default=None, name="orderIds")
     """ID сборочных заданий"""
+
+
+class V3TransferOrderToAssembly(WBModel):
+    error: V3TransferOrderToAssemblyError | None = _field(default=None)
+    """Детали ошибки"""
+    new_sticker_id: int | None = _field(default=None, name="newStickerId")
+    """Новый ID стикера"""
+    old_sticker_id: int | None = _field(default=None, name="oldStickerId")
+    """Старый ID стикера"""
+    order_id: int | None = _field(default=None, name="orderId")
+    """ID сборочного задания"""
+    success: bool | None = _field(default=None)
+    """Успешна ли обработка запроса. Может быть только `true`"""
+
+
+class V3TransferOrderToAssemblyError(WBModel):
+    """Детали ошибки"""
+
+    code: int | None = _field(default=None)
+    """Внутренний код ошибки"""
+    detail: str | None = _field(default=None)
+    """Детали ошибки"""
+
+
+class V3TransferOrdersToAssemblyResponse(WBModel):
+    transferred_orders: list[V3TransferOrderToAssembly] | None = _field(
+        default=None, name="transferredOrders"
+    )

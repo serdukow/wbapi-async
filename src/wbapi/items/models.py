@@ -73,6 +73,12 @@ class CreateCardsUploadAddBodyCardsToAddItem(WBModel):
     """Габариты и вес товара **c упаковкой**. Укажите в `сантиметрах` и `килограммах` для любого
     товара. …
     """
+    documents: CreateCardsUploadAddBodyCardsToAddItemDocuments | None = _field(default=None)
+    """Документы"""
+    gtin: str | None = _field(default=None)
+    """Дополнительный GTIN. Укажите этот параметр, если тот же GTIN вы ранее указывали в одной из
+    карточек товара в параметре `skus`. Нельзя указывать один и тот же GT …
+    """
     kiz_marked: bool | None = _field(default=None, name="kizMarked")
     """Подтверждение, что на товар нанесён обязательный код маркировки Честного знака: …"""
     sizes: list[CreateCardsUploadAddBodyCardsToAddItemSizesItem] | None = _field(default=None)
@@ -84,7 +90,7 @@ class CreateCardsUploadAddBodyCardsToAddItem(WBModel):
     vendor_code: str | None = _field(default=None, name="vendorCode")
     """Артикул продавца"""
     wholesale: CreateCardsUploadAddBodyCardsToAddItemWholesale | None = _field(default=None)
-    """Оптовая продажа"""
+    """B2B-продажа"""
 
 
 class CreateCardsUploadAddBodyCardsToAddItemCharacteristicsItem(WBModel):
@@ -109,6 +115,17 @@ class CreateCardsUploadAddBodyCardsToAddItemDimensions(WBModel):
     """Ширина, см"""
 
 
+class CreateCardsUploadAddBodyCardsToAddItemDocuments(WBModel):
+    """Документы"""
+
+    exclude_documents: bool | None = _field(default=None, name="excludeDocuments")
+    """Подтверждение продавца, что для товара не требуются разрешительные документы: …"""
+    items: list[DocumentsRequest] | None = _field(default=None)
+    """Список разрешительных документов и их данные. Тип документа `type` обязателен для каждого
+    документа
+    """
+
+
 class CreateCardsUploadAddBodyCardsToAddItemSizesItem(WBModel):
     price: int | None = _field(default=None)
     """Цена товара"""
@@ -121,12 +138,16 @@ class CreateCardsUploadAddBodyCardsToAddItemSizesItem(WBModel):
 
 
 class CreateCardsUploadAddBodyCardsToAddItemWholesale(WBModel):
-    """Оптовая продажа"""
+    """B2B-продажа"""
 
     enabled: bool | None = _field(default=None)
-    """Предназначена ли карточка товара для оптовой продажи"""
+    """Предназначен ли товар для продажи только B2B-покупателям:   - `true` — товар предназначен
+    для продажи только B2B-покупателям …
+    """
     quantum: float | None = _field(default=None)
-    """Количество единиц товара в упаковке"""
+    """Минимальное количество единиц товара в одной корзине B2B-покупателя. Только при
+    `"enable":true`
+    """
 
 
 class CreateCardsUploadAddCardsToAddItem(WBModel):
@@ -142,6 +163,12 @@ class CreateCardsUploadAddCardsToAddItem(WBModel):
     """Габариты и вес товара **c упаковкой**. Укажите в `сантиметрах` и `килограммах` для любого
     товара. …
     """
+    documents: CreateCardsUploadAddCardsToAddItemDocuments | None = _field(default=None)
+    """Документы"""
+    gtin: str | None = _field(default=None)
+    """Дополнительный GTIN. Укажите этот параметр, если тот же GTIN вы ранее указывали в одной из
+    карточек товара в параметре `skus`. Нельзя указывать один и тот же GT …
+    """
     kiz_marked: bool | None = _field(default=None, name="kizMarked")
     """Подтверждение, что на товар нанесён обязательный код маркировки Честного знака: …"""
     sizes: list[CreateCardsUploadAddCardsToAddItemSizesItem] | None = _field(default=None)
@@ -153,7 +180,7 @@ class CreateCardsUploadAddCardsToAddItem(WBModel):
     vendor_code: str | None = _field(default=None, name="vendorCode")
     """Артикул продавца"""
     wholesale: CreateCardsUploadAddCardsToAddItemWholesale | None = _field(default=None)
-    """Оптовая продажа"""
+    """B2B-продажа"""
 
 
 class CreateCardsUploadAddCardsToAddItemCharacteristicsItem(WBModel):
@@ -178,6 +205,17 @@ class CreateCardsUploadAddCardsToAddItemDimensions(WBModel):
     """Ширина, см"""
 
 
+class CreateCardsUploadAddCardsToAddItemDocuments(WBModel):
+    """Документы"""
+
+    exclude_documents: bool | None = _field(default=None, name="excludeDocuments")
+    """Подтверждение продавца, что для товара не требуются разрешительные документы: …"""
+    items: list[DocumentsRequest] | None = _field(default=None)
+    """Список разрешительных документов и их данные. Тип документа `type` обязателен для каждого
+    документа
+    """
+
+
 class CreateCardsUploadAddCardsToAddItemSizesItem(WBModel):
     price: int | None = _field(default=None)
     """Цена товара"""
@@ -190,12 +228,16 @@ class CreateCardsUploadAddCardsToAddItemSizesItem(WBModel):
 
 
 class CreateCardsUploadAddCardsToAddItemWholesale(WBModel):
-    """Оптовая продажа"""
+    """B2B-продажа"""
 
     enabled: bool | None = _field(default=None)
-    """Предназначена ли карточка товара для оптовой продажи"""
+    """Предназначен ли товар для продажи только B2B-покупателям:   - `true` — товар предназначен
+    для продажи только B2B-покупателям …
+    """
     quantum: float | None = _field(default=None)
-    """Количество единиц товара в упаковке"""
+    """Минимальное количество единиц товара в одной корзине B2B-покупателя. Только при
+    `"enable":true`
+    """
 
 
 class CreateCardsUploadBodyItem(WBModel):
@@ -221,6 +263,12 @@ class CreateCardsUploadBodyItemVariantsItem(WBModel):
     """Габариты и вес товара **c упаковкой**. Укажите в `сантиметрах` и `килограммах` для любого
     товара. …
     """
+    documents: CreateCardsUploadBodyItemVariantsItemDocuments | None = _field(default=None)
+    """Разрешительные документы карточки товара"""
+    gtin: str | None = _field(default=None)
+    """Дополнительный GTIN. Укажите этот параметр, если тот же GTIN вы ранее указывали в одной из
+    карточек товара в параметре `skus`. Нельзя указывать один и тот же GT …
+    """
     kiz_marked: bool | None = _field(default=None, name="kizMarked")
     """Подтверждение, что на товар нанесён обязательный код маркировки Честного знака: …"""
     sizes: list[CreateCardsUploadBodyItemVariantsItemSizesItem] | None = _field(default=None)
@@ -232,7 +280,7 @@ class CreateCardsUploadBodyItemVariantsItem(WBModel):
     vendor_code: str | None = _field(default=None, name="vendorCode")
     """Артикул продавца"""
     wholesale: CreateCardsUploadBodyItemVariantsItemWholesale | None = _field(default=None)
-    """Оптовая продажа"""
+    """B2B-продажа"""
 
 
 class CreateCardsUploadBodyItemVariantsItemCharacteristicsItem(WBModel):
@@ -257,6 +305,17 @@ class CreateCardsUploadBodyItemVariantsItemDimensions(WBModel):
     """Ширина, см"""
 
 
+class CreateCardsUploadBodyItemVariantsItemDocuments(WBModel):
+    """Разрешительные документы карточки товара"""
+
+    exclude_documents: bool | None = _field(default=None, name="excludeDocuments")
+    """Подтверждение продавца, что для товара не требуются разрешительные документы: …"""
+    items: list[DocumentsRequest] | None = _field(default=None)
+    """Список разрешительных документов и их данные. Тип документа `type` обязателен для каждого
+    документа
+    """
+
+
 class CreateCardsUploadBodyItemVariantsItemSizesItem(WBModel):
     price: int | None = _field(default=None)
     """Цена товара"""
@@ -269,12 +328,16 @@ class CreateCardsUploadBodyItemVariantsItemSizesItem(WBModel):
 
 
 class CreateCardsUploadBodyItemVariantsItemWholesale(WBModel):
-    """Оптовая продажа"""
+    """B2B-продажа"""
 
     enabled: bool | None = _field(default=None)
-    """Предназначена ли карточка товара для оптовой продажи"""
+    """Предназначен ли товар для продажи только B2B-покупателям:   - `true` — товар предназначен
+    для продажи только B2B-покупателям …
+    """
     quantum: float | None = _field(default=None)
-    """Количество единиц товара в упаковке"""
+    """Минимальное количество единиц товара в одной корзине B2B-покупателя. Только при
+    `"enable":true`
+    """
 
 
 class CreateTagBody(WBModel):
@@ -312,13 +375,36 @@ class DeleteStockBody(WBModel):
     """Массив ID размеров товаров"""
 
 
+class DocumentsRequest(WBModel):
+    applicant: str | None = _field(default=None)
+    """Представитель изготовителя медицинского изделия"""
+    end_date: str | None = _field(default=None, name="endDate")
+    """Дата и время окончания срока действия документа"""
+    is_endless: bool | None = _field(default=None, name="isEndless")
+    """Бессрочный ли документ:   - `true` — да, документ бессрочный   - `false` — нет, у документа
+    есть срок действия
+    """
+    number: str | None = _field(default=None)
+    """Номер документа"""
+    product_number: str | None = _field(default=None, name="productNumber")
+    """Дополнительный номер документа"""
+    start_date: str | None = _field(default=None, name="startDate")
+    """Дата и время начала срока действия документа"""
+    trade_name: str | None = _field(default=None, name="tradeName")
+    """Торговое наименование"""
+    type: int | None = _field(default=None)
+    """Тип документа. Типы документов, которые вы можете добавить для товара, указаны в
+    характеристиках предмета — поле `charcID`. Возможные типы документов: …
+    """
+
+
 class GetBufferGoodsTaskResponse(WBModel):
     data: GetBufferGoodsTaskResponseData | None = _field(default=None)
     """Данные ответа"""
     error: bool | None = _field(default=None)
     """Флаг ошибки"""
     error_text: str | None = _field(default=None, name="errorText")
-    """Текст ошибки"""
+    """Описание ошибки"""
 
 
 class GetBufferGoodsTaskResponseData(WBModel):
@@ -336,7 +422,7 @@ class GetBufferTasksResponse(WBModel):
     error: bool | None = _field(default=None)
     """Флаг ошибки"""
     error_text: str | None = _field(default=None, name="errorText")
-    """Текст ошибки"""
+    """Описание ошибки"""
 
 
 class GetCardsLimitsResponse(WBModel):
@@ -369,7 +455,7 @@ class GetCardsListBodySettings(WBModel):
     filter: GetCardsListBodySettingsFilter | None = _field(default=None)
     """Параметры фильтрации"""
     sort: GetCardsListBodySettingsSort | None = _field(default=None)
-    """Параметр сортировки"""
+    """Сортировка по дате и времени изменения карточек товаров `updatedAt`"""
 
 
 class GetCardsListBodySettingsCursor(WBModel):
@@ -401,17 +487,16 @@ class GetCardsListBodySettingsFilter(WBModel):
     text_search: str | None = _field(default=None, name="textSearch")
     """Поиск по артикулу продавца, артикулу WB, баркоду"""
     with_photo: int | None = _field(default=None, name="withPhoto")
-    """Фильтр по фото:   * `-1` — любые карточки товаров   * `0` — только карточки без фото. С 16
-    июня — любые карточки товаров   * `1` — только карточки с фото …
+    """Фильтр по фото:   * `-1` — любые карточки товаров   * `0` — любые карточки товаров   * `1` —
+    только карточки с фото   * `2` — только карточки без фото
     """
 
 
 class GetCardsListBodySettingsSort(WBModel):
-    """Параметр сортировки"""
+    """Сортировка по дате и времени изменения карточек товаров `updatedAt`"""
 
     ascending: bool | None = _field(default=None)
-    """Сортировать по полю `updatedAt`:   - `false` — по убыванию   -  `true` — по возрастанию
-    """
+    """Порядок сортировки:   - `false` — по убыванию   - `true` — по возрастанию"""
 
 
 class GetCardsListResponse(WBModel):
@@ -432,6 +517,14 @@ class GetCardsListResponseCardsItem(WBModel):
     """Описание товара"""
     dimensions: GetCardsListResponseCardsItemDimensions | None = _field(default=None)
     """Габариты и вес товара c упаковкой, см и кг"""
+    documents: GetCardsListResponseCardsItemDocuments | None = _field(default=None)
+    """Документы, прикреплённые к карточке товара. Результаты проверки каждого документа указаны в
+    `items`. …
+    """
+    gtin: str | None = _field(default=None)
+    """Дополнительный GTIN. Поле вернётся только при заполненном дополнительном GTIN.  Только для
+    продавцов из РФ
+    """
     imt_id: int | None = _field(default=None, name="imtID")
     """ID для объединённых карточек товаров.Един для всех артикулов WB группы объединённых
     карточек.У каждой карточки товара есть `imtID`, даже если она не объединена …
@@ -467,7 +560,7 @@ class GetCardsListResponseCardsItem(WBModel):
     video: str | None = _field(default=None)
     """URL видео"""
     wholesale: GetCardsListResponseCardsItemWholesale | None = _field(default=None)
-    """Оптовая продажа"""
+    """B2B-продажа"""
 
 
 class GetCardsListResponseCardsItemCharacteristicsItem(WBModel):
@@ -492,6 +585,82 @@ class GetCardsListResponseCardsItemDimensions(WBModel):
     """Вес, кгКоличество знаков после запятой <=3"""
     width: int | None = _field(default=None)
     """Ширина, см"""
+
+
+class GetCardsListResponseCardsItemDocuments(WBModel):
+    """Документы, прикреплённые к карточке товара.<br>"""
+
+    exclude_documents: bool | None = _field(default=None, name="excludeDocuments")
+    """Подтверждение продавца, что для товара не требуются разрешительные документы: …"""
+    items: list[GetCardsListResponseCardsItemDocumentsItemsItem] | None = _field(default=None)
+    """Список документов и результаты проверки каждого документа"""
+    overall_verdict: GetCardsListResponseCardsItemDocumentsOverallVerdict | None = _field(
+        default=None, name="overallVerdict"
+    )
+    """Общий результат проверки всей карточки товара. Возвращается, когда проверка завершена. …
+    """
+
+
+class GetCardsListResponseCardsItemDocumentsItemsItem(WBModel):
+    applicant: str | None = _field(default=None)
+    """Представитель изготовителя медицинского изделия"""
+    created_at: str | None = _field(default=None, name="createdAt")
+    """Дата добавления документа"""
+    end_date: str | None = _field(default=None, name="endDate")
+    """Дата и время окончания срока действия документа"""
+    id: str | None = _field(default=None)
+    """ID документа"""
+    is_endless: bool | None = _field(default=None, name="isEndless")
+    """Бессрочный ли документ:   - `true` — да, документ бессрочный   - `false` — нет, у документа
+    есть срок действия
+    """
+    number: str | None = _field(default=None)
+    """Номер документа"""
+    product_number: str | None = _field(default=None, name="productNumber")
+    """Дополнительный номер документа"""
+    start_date: str | None = _field(default=None, name="startDate")
+    """Дата и время начала срока действия документа"""
+    trade_name: str | None = _field(default=None, name="tradeName")
+    """Торговое наименование"""
+    type: int | None = _field(default=None)
+    """Тип документа:   - `1` — Сертификат соответствия   - `2` — Декларация о соответствии   - `3`
+    — Свидетельство о государственной регистрации (СГР) …
+    """
+    verdict: GetCardsListResponseCardsItemDocumentsItemsItemVerdict | None = _field(default=None)
+    """Результат проверки документа. Возвращается, когда проверка документа завершена"""
+
+
+class GetCardsListResponseCardsItemDocumentsItemsItemVerdict(WBModel):
+    """Результат проверки документа. Возвращается, когда проверка документа завершена"""
+
+    additional_data: dict[str, Any] | None = _field(default=None, name="additionalData")
+    """Дополнительная информация"""
+    created_at: str | None = _field(default=None, name="createdAt")
+    """Дата проверки документа"""
+    reason: str | None = _field(default=None)
+    """Ошибка при проверке, возвращается для `status: 2`. Возможные значения:   -
+    `document_missing` — Документ не загружен …
+    """
+    status: int | None = _field(default=None)
+    """Результат проверки документа:   - `1` — проверка пройдена   - `2` — проверка не пройдена
+    """
+    verified: bool | None = _field(default=None)
+    """- `true` — документ проверен - `false` — документ не проверен"""
+
+
+class GetCardsListResponseCardsItemDocumentsOverallVerdict(WBModel):
+    """Общий результат проверки всей карточки товара. Возвращается, когда проверка завершена. <"""
+
+    created_at: str | None = _field(default=None, name="createdAt")
+    """Дата и время проверки карточки товара"""
+    is_fully_checked: bool | None = _field(default=None, name="isFullyChecked")
+    """- `true` — карточка товара проверена - `false` — карточка товара не проверена"""
+    reason: str | None = _field(default=None)
+    """Ошибка при проверке, возвращается для `status: 2`. …"""
+    status: int | None = _field(default=None)
+    """Результат проверки карточки товара:   - `1` — проверка пройдена   - `2` — проверка не
+    пройдена
+    """
 
 
 class GetCardsListResponseCardsItemPhotosItem(WBModel):
@@ -530,12 +699,16 @@ class GetCardsListResponseCardsItemTagsItem(WBModel):
 
 
 class GetCardsListResponseCardsItemWholesale(WBModel):
-    """Оптовая продажа"""
+    """B2B-продажа"""
 
     enabled: bool | None = _field(default=None)
-    """Предназначена ли карточка товара для оптовой продажи"""
+    """Предназначен ли товар для продажи только B2B-покупателям:   - `true` — товар предназначен
+    для продажи только B2B-покупателям …
+    """
     quantum: float | None = _field(default=None)
-    """Количество единиц товара в упаковке"""
+    """Минимальное количество единиц товара в одной корзине B2B-покупателя. Только при
+    `"enable":true`
+    """
 
 
 class GetCardsListResponseCursor(WBModel):
@@ -557,7 +730,7 @@ class GetCardsListSettings(WBModel):
     filter: GetCardsListSettingsFilter | None = _field(default=None)
     """Параметры фильтрации"""
     sort: GetCardsListSettingsSort | None = _field(default=None)
-    """Параметр сортировки"""
+    """Сортировка по дате и времени изменения карточек товаров `updatedAt`"""
 
 
 class GetCardsListSettingsCursor(WBModel):
@@ -589,17 +762,16 @@ class GetCardsListSettingsFilter(WBModel):
     text_search: str | None = _field(default=None, name="textSearch")
     """Поиск по артикулу продавца, артикулу WB, баркоду"""
     with_photo: int | None = _field(default=None, name="withPhoto")
-    """Фильтр по фото:   * `-1` — любые карточки товаров   * `0` — только карточки без фото. С 16
-    июня — любые карточки товаров   * `1` — только карточки с фото …
+    """Фильтр по фото:   * `-1` — любые карточки товаров   * `0` — любые карточки товаров   * `1` —
+    только карточки с фото   * `2` — только карточки без фото
     """
 
 
 class GetCardsListSettingsSort(WBModel):
-    """Параметр сортировки"""
+    """Сортировка по дате и времени изменения карточек товаров `updatedAt`"""
 
     ascending: bool | None = _field(default=None)
-    """Сортировать по полю `updatedAt`:   - `false` — по убыванию   -  `true` — по возрастанию
-    """
+    """Порядок сортировки:   - `false` — по убыванию   - `true` — по возрастанию"""
 
 
 class GetCardsTrashBody(WBModel):
@@ -615,7 +787,7 @@ class GetCardsTrashBodySettings(WBModel):
     filter: GetCardsTrashBodySettingsFilter | None = _field(default=None)
     """Параметры фильтрации"""
     sort: GetCardsTrashBodySettingsSort | None = _field(default=None)
-    """Параметр сортировки"""
+    """Сортировка по дате и времени помещения карточек товаров в корзину `trashedAt`"""
 
 
 class GetCardsTrashBodySettingsCursor(WBModel):
@@ -637,10 +809,10 @@ class GetCardsTrashBodySettingsFilter(WBModel):
 
 
 class GetCardsTrashBodySettingsSort(WBModel):
-    """Параметр сортировки"""
+    """Сортировка по дате и времени помещения карточек товаров в корзину `trashedAt`"""
 
     ascending: bool | None = _field(default=None)
-    """Сортировать по `trashedAt`:   - `false` — по убыванию   - `true` — по возрастанию"""
+    """Порядок сортировки:   - `false` — по убыванию   - `true` — по возрастанию"""
 
 
 class GetCardsTrashResponse(WBModel):
@@ -658,9 +830,7 @@ class GetCardsTrashResponseCardsItem(WBModel):
     dimensions: GetCardsTrashResponseCardsItemDimensions | None = _field(default=None)
     """Габариты и вес товара c упаковкой, см и кг"""
     kiz_marked: bool | None = _field(default=None, name="kizMarked")
-    """Есть ли подтверждение от продавца, что обязательный код маркировки Честного знака нанесён на
-    товар:   - `true` — да   - `false` — нет …
-    """
+    """Подтверждение, что на товар нанесён обязательный код маркировки Честного знака: …"""
     nm_id: int | None = _field(default=None, name="nmID")
     """Артикул WB"""
     photos: list[GetCardsTrashResponseCardsItemPhotosItem] | None = _field(default=None)
@@ -678,7 +848,7 @@ class GetCardsTrashResponseCardsItem(WBModel):
     video: str | None = _field(default=None)
     """URL видео"""
     wholesale: GetCardsTrashResponseCardsItemWholesale | None = _field(default=None)
-    """Оптовая продажа"""
+    """B2B-продажа"""
 
 
 class GetCardsTrashResponseCardsItemCharacteristicsItem(WBModel):
@@ -730,12 +900,16 @@ class GetCardsTrashResponseCardsItemSizesItem(WBModel):
 
 
 class GetCardsTrashResponseCardsItemWholesale(WBModel):
-    """Оптовая продажа"""
+    """B2B-продажа"""
 
     enabled: bool | None = _field(default=None)
-    """Предназначена ли карточка товара для оптовой продажи"""
+    """Предназначен ли товар для продажи только B2B-покупателям:   - `true` — товар предназначен
+    для продажи только B2B-покупателям …
+    """
     quantum: float | None = _field(default=None)
-    """Количество единиц товара в упаковке"""
+    """Минимальное количество единиц товара в одной корзине B2B-покупателя. Только при
+    `"enable":true`
+    """
 
 
 class GetCardsTrashResponseCursor(WBModel):
@@ -757,7 +931,7 @@ class GetCardsTrashSettings(WBModel):
     filter: GetCardsTrashSettingsFilter | None = _field(default=None)
     """Параметры фильтрации"""
     sort: GetCardsTrashSettingsSort | None = _field(default=None)
-    """Параметр сортировки"""
+    """Сортировка по дате и времени помещения карточек товаров в корзину `trashedAt`"""
 
 
 class GetCardsTrashSettingsCursor(WBModel):
@@ -779,10 +953,10 @@ class GetCardsTrashSettingsFilter(WBModel):
 
 
 class GetCardsTrashSettingsSort(WBModel):
-    """Параметр сортировки"""
+    """Сортировка по дате и времени помещения карточек товаров в корзину `trashedAt`"""
 
     ascending: bool | None = _field(default=None)
-    """Сортировать по `trashedAt`:   - `false` — по убыванию   - `true` — по возрастанию"""
+    """Порядок сортировки:   - `false` — по убыванию   - `true` — по возрастанию"""
 
 
 class GetDbwWarehousesContactsResponse(WBModel):
@@ -829,6 +1003,42 @@ class GetDirectoryKindsResponse(WBModel):
     """Описание ошибки"""
 
 
+class GetDirectoryOkpdAllResponse(WBModel):
+    additional_errors: str | None = _field(default=None, name="additionalErrors")
+    """Дополнительные ошибки"""
+    data: list[GetDirectoryOkpdAllResponseDataItem] | None = _field(default=None)
+    """Данные"""
+    error: bool | None = _field(default=None)
+    """Флаг наличия ошибки"""
+    error_text: str | None = _field(default=None, name="errorText")
+    """Текст ошибки"""
+
+
+class GetDirectoryOkpdAllResponseDataItem(WBModel):
+    description: str | None = _field(default=None)
+    """Текстовое описание товаров, которые входят в группу"""
+    okpd2: str | None = _field(default=None)
+    """Код ОКПД2"""
+
+
+class GetDirectoryOkpdResponse(WBModel):
+    additional_errors: str | None = _field(default=None, name="additionalErrors")
+    """Дополнительные ошибки"""
+    data: list[GetDirectoryOkpdResponseDataItem] | None = _field(default=None)
+    """Данные"""
+    error: bool | None = _field(default=None)
+    """Флаг наличия ошибки"""
+    error_text: str | None = _field(default=None, name="errorText")
+    """Текст ошибки"""
+
+
+class GetDirectoryOkpdResponseDataItem(WBModel):
+    description: str | None = _field(default=None)
+    """Текстовое описание товаров, которые входят в группу"""
+    okpd2: str | None = _field(default=None)
+    """Код ОКПД2"""
+
+
 class GetDirectorySeasonsResponse(WBModel):
     additional_errors: str | None = _field(default=None, name="additionalErrors")
     """Дополнительные ошибки"""
@@ -840,6 +1050,24 @@ class GetDirectorySeasonsResponse(WBModel):
     """Описание ошибки"""
 
 
+class GetDirectoryTnvedAllResponse(WBModel):
+    additional_errors: str | None = _field(default=None, name="additionalErrors")
+    """Дополнительные ошибки"""
+    data: list[GetDirectoryTnvedAllResponseDataItem] | None = _field(default=None)
+    """Данные"""
+    error: bool | None = _field(default=None)
+    """Флаг наличия ошибки"""
+    error_text: str | None = _field(default=None, name="errorText")
+    """Текст ошибки"""
+
+
+class GetDirectoryTnvedAllResponseDataItem(WBModel):
+    description: str | None = _field(default=None)
+    """Текстовое описание товаров, которые входят в группу"""
+    tnved: str | None = _field(default=None)
+    """Код ТН ВЭД"""
+
+
 class GetDirectoryTnvedResponse(WBModel):
     additional_errors: str | None = _field(default=None, name="additionalErrors")
     """Дополнительные ошибки"""
@@ -848,7 +1076,7 @@ class GetDirectoryTnvedResponse(WBModel):
     error: bool | None = _field(default=None)
     """Флаг наличия ошибки"""
     error_text: str | None = _field(default=None, name="errorText")
-    """Текст ошибки"""
+    """Описание ошибки"""
 
 
 class GetDirectoryTnvedResponseDataItem(WBModel):
@@ -857,7 +1085,7 @@ class GetDirectoryTnvedResponseDataItem(WBModel):
     не требуется
     """
     tnved: str | None = _field(default=None)
-    """ТНВЭД-код"""
+    """Код ТН ВЭД"""
 
 
 class GetDirectoryVatResponse(WBModel):
@@ -867,7 +1095,7 @@ class GetDirectoryVatResponse(WBModel):
     error: bool | None = _field(default=None)
     """Флаг наличия ошибки"""
     error_text: str | None = _field(default=None, name="errorText")
-    """Текст ошибки"""
+    """Описание ошибки"""
 
 
 class GetGoodsFilterResponse(WBModel):
@@ -876,7 +1104,7 @@ class GetGoodsFilterResponse(WBModel):
     error: bool | None = _field(default=None)
     """Флаг ошибки"""
     error_text: str | None = _field(default=None, name="errorText")
-    """Текст ошибки"""
+    """Описание ошибки"""
 
 
 class GetGoodsFilterResponseData(WBModel):
@@ -892,7 +1120,7 @@ class GetGoodsSizeNmResponse(WBModel):
     error: bool | None = _field(default=None)
     """Флаг ошибки"""
     error_text: str | None = _field(default=None, name="errorText")
-    """Текст ошибки"""
+    """Описание ошибки"""
 
 
 class GetGoodsSizeNmResponseData(WBModel):
@@ -922,7 +1150,7 @@ class GetHistoryTasksResponse(WBModel):
     error: bool | None = _field(default=None)
     """Флаг ошибки"""
     error_text: str | None = _field(default=None, name="errorText")
-    """Текст ошибки"""
+    """Описание ошибки"""
 
 
 class GetObjectAllResponse(WBModel):
@@ -933,7 +1161,7 @@ class GetObjectAllResponse(WBModel):
     error: bool | None = _field(default=None)
     """Флаг наличия ошибки"""
     error_text: str | None = _field(default=None, name="errorText")
-    """Текст ошибки"""
+    """Описание ошибки"""
 
 
 class GetObjectAllResponseDataItem(WBModel):
@@ -955,7 +1183,7 @@ class GetObjectCharcsResponse(WBModel):
     error: bool | None = _field(default=None)
     """Флаг наличия ошибки"""
     error_text: str | None = _field(default=None, name="errorText")
-    """Текст ошибки"""
+    """Описание ошибки"""
 
 
 class GetObjectCharcsResponseDataItem(WBModel):
@@ -1013,7 +1241,7 @@ class GetQuarantineGoodsResponse(WBModel):
     error: bool | None = _field(default=None)
     """Флаг ошибки"""
     error_text: str | None = _field(default=None, name="errorText")
-    """Текст ошибки"""
+    """Описание ошибки"""
 
 
 class GetQuarantineGoodsResponseData(WBModel):
@@ -1119,7 +1347,7 @@ class GoodBufferHistory(WBModel):
     discount: int | None = _field(default=None)
     """Скидка, %"""
     error_text: str | None = _field(default=None, name="errorText")
-    """Текст ошибки"""
+    """Описание ошибки"""
     nm_id: int | None = _field(default=None, name="nmID")
     """Артикул WB"""
     price: int | None = _field(default=None)
@@ -1142,7 +1370,7 @@ class GoodHistory(WBModel):
     discount: int | None = _field(default=None)
     """Скидка, %"""
     error_text: str | None = _field(default=None, name="errorText")
-    """Текст ошибки. Например: …"""
+    """Описание ошибки. Например: …"""
     nm_id: int | None = _field(default=None, name="nmID")
     """Артикул WB"""
     price: int | None = _field(default=None)
@@ -1171,10 +1399,6 @@ class ItemsList(WBModel):
     editable_size_price: bool | None = _field(default=None, name="editableSizePrice")
     """Можно ли устанавливать цены отдельно для разных размеров (зависит от категории товара):   -
     `true` — можно   - `false` — нельзя
-    """
-    is_bad_turnover: bool | None = _field(default=None, name="isBadTurnover")
-    """Признак неликвидного товара:   - `true` — неликвидный товар с низким индексом остатка   -
-    Поле отсутствует — ликвидный товар
     """
     nm_id: int | None = _field(default=None, name="nmID")
     """Артикул WB"""
@@ -1238,7 +1462,7 @@ class Office(WBModel):
     """Город"""
     delivery_type: int | None = _field(default=None, name="deliveryType")
     """Тип доставки, который принимает склад:   - `1` — доставка на склад WB (FBS)   - `2` —
-    доставка силами продавца (DBS)   - `3` — доставка курьером WB (DBW) …
+    доставка силами продавца (DBS)   - `3` — Деливери WB (DBW) …
     """
     federal_district: str | None = _field(default=None, name="federalDistrict")
     """Федеральный округ склада WB. Если `null`, склад находится за пределами РФ или федеральный
@@ -1300,7 +1524,7 @@ class ResponseContentError(WBModel):
     error: bool | None = _field(default=None)
     """Флаг ошибки"""
     error_text: str | None = _field(default=None, name="errorText")
-    """Текст ошибки"""
+    """Описание ошибки"""
 
 
 class ResponseItemList(WBModel):
@@ -1477,10 +1701,6 @@ class SizeGood(WBModel):
     """Можно ли устанавливать цены отдельно для разных размеров (зависит от категории товара):   -
     `true` — можно   - `false` — нельзя
     """
-    is_bad_turnover: bool | None = _field(default=None, name="isBadTurnover")
-    """Признак неликвидного товара:   - `true` — неликвидный товар с низким индексом остатка   -
-    Поле отсутствует — ликвидный товар
-    """
     nm_id: int | None = _field(default=None, name="nmID")
     """Артикул WB"""
     price: int | None = _field(default=None)
@@ -1535,7 +1755,7 @@ class TaskCreated(WBModel):
     error: bool | None = _field(default=None)
     """Флаг ошибки"""
     error_text: str | None = _field(default=None, name="errorText")
-    """Текст ошибки"""
+    """Описание ошибки"""
 
 
 class TaskCreatedData(WBModel):
@@ -1559,6 +1779,12 @@ class UpdateCardBodyItem(WBModel):
     dimensions: UpdateCardBodyItemDimensions | None = _field(default=None)
     """Габариты и вес товара **c упаковкой**. Укажите в `сантиметрах` и `килограммах` для любого
     товара. …
+    """
+    documents: UpdateCardBodyItemDocuments | None = _field(default=None)
+    """Разрешительные документы карточки товара"""
+    gtin: str | None = _field(default=None)
+    """Дополнительный GTIN. Укажите этот параметр, если тот же GTIN вы ранее указывали в одной из
+    карточек товара в параметре `skus`. Нельзя указывать один и тот же GT …
     """
     kiz_marked: bool | None = _field(default=None, name="kizMarked")
     """Подтверждение, что на товар нанесён обязательный код маркировки Честного знака: …"""
@@ -1594,6 +1820,42 @@ class UpdateCardBodyItemDimensions(WBModel):
     """Вес, кгКоличество знаков после запятой <=3"""
     width: int | None = _field(default=None)
     """Ширина, см"""
+
+
+class UpdateCardBodyItemDocuments(WBModel):
+    """Разрешительные документы карточки товара"""
+
+    exclude_documents: bool | None = _field(default=None, name="excludeDocuments")
+    """Подтверждение продавца, что для товара не требуются разрешительные документы: …"""
+    items: list[UpdateCardBodyItemDocumentsItemsItem] | None = _field(default=None)
+    """Список разрешительных документов и их данные"""
+
+
+class UpdateCardBodyItemDocumentsItemsItem(WBModel):
+    applicant: str | None = _field(default=None)
+    """Представитель изготовителя медицинского изделия"""
+    end_date: str | None = _field(default=None, name="endDate")
+    """Дата и время окончания срока действия документа"""
+    id: str | None = _field(default=None)
+    """ID документа, прикреплённого к карточке. Укажите `id`, чтобы внести изменения в
+    прикреплённый ранее документ. ID документа указан в списке карточек товаров. …
+    """
+    is_endless: bool | None = _field(default=None, name="isEndless")
+    """Бессрочный ли документ:   - `true` — да, документ бессрочный   - `false` — нет, у документа
+    есть срок действия
+    """
+    number: str | None = _field(default=None)
+    """Номер документа"""
+    product_number: str | None = _field(default=None, name="productNumber")
+    """Дополнительный номер документа"""
+    start_date: str | None = _field(default=None, name="startDate")
+    """Дата и время начала срока действия документа"""
+    trade_name: str | None = _field(default=None, name="tradeName")
+    """Торговое наименование"""
+    type: int | None = _field(default=None)
+    """Тип документа. Типы документов, которые вы можете добавить для товара, указаны в
+    характеристиках предмета — поле `charcID`. Возможные типы документов: …
+    """
 
 
 class UpdateCardBodyItemSizesItem(WBModel):
@@ -1734,7 +1996,7 @@ class Warehouse(WBModel):
     """
     delivery_type: int | None = _field(default=None, name="deliveryType")
     """Тип доставки, который принимает склад:   - `1` — доставка на склад WB (FBS)   - `2` —
-    доставка силами продавца (DBS)   - `3` — доставка курьером WB (DBW) …
+    доставка силами продавца (DBS)   - `3` — Деливери WB (DBW) …
     """
     id: int | None = _field(default=None)
     """ID склада продавца"""

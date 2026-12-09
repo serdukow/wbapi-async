@@ -10,6 +10,7 @@ from .models import (
     CreateInviteInvite,
     CreateInviteResponse,
     GetCommunicationsNewsResponse,
+    GetCommunicationsNotificationsResponse,
     GetPingResponse,
     GetSellerInfoResponse,
     GetUsersResponse,
@@ -103,7 +104,7 @@ class GetCommonTariffConstructorOptions(WBMethod[PlanBuilderOptionsInfo]):
 
 
 class GetCommunicationsNews(WBMethod[GetCommunicationsNewsResponse]):
-    """Получение новостей портала продавцов
+    """Получить новости портала продавцов
 
     GET /api/communications/v2/news
     """
@@ -127,6 +128,30 @@ class GetCommunicationsNews(WBMethod[GetCommunicationsNewsResponse]):
     """ID новости, начиная с которой — включая её — нужно получить список новостей"""
 
 
+class GetCommunicationsNotifications(WBMethod[GetCommunicationsNotificationsResponse]):
+    """Получить уведомления портала продавцов
+
+    GET /api/communications/v1/notifications
+    """
+
+    __path__ = "/api/communications/v1/notifications"
+    __http_method__ = "GET"
+    __returns__ = GetCommunicationsNotificationsResponse
+    __query_params__ = {"from_": "from", "timezone": "timezone", "limit": "limit"}
+    __host__ = "https://common-api.wildberries.ru"
+    __rate_limits__ = {"personal": (600000, 10), "service": (600000, 10)}
+    __items__ = "data"
+
+    from_: str | None = None
+    """Фильтр по дате и времени: в ответе возвращаются только уведомления, полученные до указанной
+    даты и времени. Указывайте значения не позднее текущих. …
+    """
+    limit: int | None = 10
+    """Количество уведомлений в ответе"""
+    timezone: str | None = "Europe/Moscow"
+    """Временная зона в формате IANA"""
+
+
 class GetPing(WBMethod[GetPingResponse]):
     """Проверка подключения
 
@@ -137,6 +162,8 @@ class GetPing(WBMethod[GetPingResponse]):
     __http_method__ = "GET"
     __returns__ = GetPingResponse
     __host__ = "https://common-api.wildberries.ru"
+    __sandbox_host__ = "https://content-api-sandbox.wildberries.ru"
+    __rate_limits__ = {"all": (990000, 99)}
 
 
 class GetSellerInfo(WBMethod[GetSellerInfoResponse]):

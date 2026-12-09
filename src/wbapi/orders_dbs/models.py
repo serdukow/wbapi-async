@@ -113,7 +113,7 @@ class ApiOrderCodeRequest(WBModel):
 class ApiOrderFinalPriceResult(WBModel):
     data: ApiOrderFinalPriceResultData | None = _field(default=None)
     """Данные сборочного задания.  Если `"data":{}`, данные формируются. Повторите запрос позднее.
-    Максимальное время формирования данных около 3 минут. …
+    Максимальное время формирования данных около 1 минуты. …
     """
     errors: list[ApiBatchErrorFinalPriceResponse] | None = _field(default=None)
     """Детали ошибки"""
@@ -327,6 +327,10 @@ class DbsOnlyClientInfo(WBModel):
     """Дополнительные добавочные коды. Используйте, если не получилось дозвониться по добавочному
     коду из `phoneCode`. …
     """
+    additional_phones: list[str] | None = _field(default=None, name="additionalPhones")
+    """Дополнительные номера телефонов для связи с покупателем. Используйте, чтобы позвонить
+    покупателю, если недоступен основной номер из `phone`. …
+    """
     first_name: str | None = _field(default=None, name="firstName")
     """Имя покупателя"""
     full_name: str | None = _field(default=None, name="fullName")
@@ -338,7 +342,11 @@ class DbsOnlyClientInfo(WBModel):
     основной номер из `replacementPhone`. …
     """
     phone_code: int | None = _field(default=None, name="phoneCode")
-    """Добавочный код. Пустое значение `""` указывает, что код ещё не назначен"""
+    """Добавочный код. Значение `0` указывает, что код ещё не назначен"""
+    replacement_additional_phones: list[str] | None = _field(default=None, name="replacementAdditionalPhones")
+    """Дополнительные подменные номера телефонов для связи с покупателем. Пустое значение означает,
+    что номер не указан
+    """
     replacement_phone: str | None = _field(default=None, name="replacementPhone")
     """Подменный номер для связи с покупателем. Пустое значение `""` указывает, что номер еще не
     назначен

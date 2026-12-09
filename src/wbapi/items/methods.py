@@ -24,7 +24,10 @@ from .models import (
     GetDirectoryColorsResponse,
     GetDirectoryCountriesResponse,
     GetDirectoryKindsResponse,
+    GetDirectoryOkpdAllResponse,
+    GetDirectoryOkpdResponse,
     GetDirectorySeasonsResponse,
+    GetDirectoryTnvedAllResponse,
     GetDirectoryTnvedResponse,
     GetDirectoryVatResponse,
     GetGoodsFilterResponse,
@@ -375,7 +378,7 @@ class GetCardsErrorList(WBMethod[ResponsePublicViewerPublicErrorsTableListV2]):
     __scope__ = Scope.CONTENT
     __host__ = "https://content-api.wildberries.ru"
     __sandbox_host__ = "https://content-api-sandbox.wildberries.ru"
-    __rate_limits__ = {"all": (30000, 5)}
+    __rate_limits__ = {"all": (37500, 5)}
     __paginate__ = "cursor"
     __items__ = "data"
     __body_fields__ = {"cursor": "cursor", "order": "order"}
@@ -425,7 +428,7 @@ class GetCardsList(WBMethod[GetCardsListResponse]):
     __scope__ = Scope.CONTENT
     __host__ = "https://content-api.wildberries.ru"
     __sandbox_host__ = "https://content-api-sandbox.wildberries.ru"
-    __rate_limits__ = {"all": (3000, 5)}
+    __rate_limits__ = {"all": (3750, 5)}
     __paginate__ = "cursor"
     __items__ = "cards"
     __body_fields__ = {"settings": "settings"}
@@ -560,6 +563,54 @@ class GetDirectoryKinds(WBMethod[GetDirectoryKindsResponse]):
     """
 
 
+class GetDirectoryOkpd(WBMethod[GetDirectoryOkpdResponse]):
+    """Код ОКПД2 предмета
+
+    GET /api/content/v2/directory/okpd
+    """
+
+    __path__ = "/api/content/v2/directory/okpd"
+    __http_method__ = "GET"
+    __returns__ = GetDirectoryOkpdResponse
+    __query_params__ = {"subject_id": "subjectId", "search": "search", "locale": "locale"}
+    __scope__ = Scope.CONTENT
+    __host__ = "https://content-api.wildberries.ru"
+    __rate_limits__ = {"all": (3000, 5)}
+    __items__ = "data"
+
+    subject_id: int
+    """ID предмета"""
+    locale: str | None = "ru"
+    """Язык полей ответа:   - `ru` — русский"""
+    search: str | None = None
+    """Поиск по фрагменту кода ОКПД2. Работает только в паре с `subjectId`. Укажите первые цифры
+    кода через точку, чтобы найти код по этому фрагменту
+    """
+
+
+class GetDirectoryOkpdAll(WBMethod[GetDirectoryOkpdAllResponse]):
+    """Список кодов ОКПД2
+
+    GET /api/content/v2/directory/okpd/all
+    """
+
+    __path__ = "/api/content/v2/directory/okpd/all"
+    __http_method__ = "GET"
+    __returns__ = GetDirectoryOkpdAllResponse
+    __query_params__ = {"search": "search", "locale": "locale"}
+    __scope__ = Scope.CONTENT
+    __host__ = "https://content-api.wildberries.ru"
+    __rate_limits__ = {"all": (3000, 5)}
+    __items__ = "data"
+
+    locale: str | None = "ru"
+    """Язык полей ответа:   - `ru` — русский"""
+    search: float | None = None
+    """Поиск по фрагменту кода ОКПД2. Укажите первые цифры кода через точку, чтобы найти код по
+    этому фрагменту
+    """
+
+
 class GetDirectorySeasons(WBMethod[GetDirectorySeasonsResponse]):
     """Сезон
 
@@ -588,7 +639,7 @@ class GetDirectorySeasons(WBMethod[GetDirectorySeasonsResponse]):
 
 
 class GetDirectoryTnved(WBMethod[GetDirectoryTnvedResponse]):
-    """ТНВЭД-код
+    """Код ТН ВЭД предмета
 
     GET /content/v2/directory/tnved
     """
@@ -608,7 +659,28 @@ class GetDirectoryTnved(WBMethod[GetDirectoryTnvedResponse]):
     locale: str | None = None
     """Язык полей ответа:   - `ru` — русский   - `en` — английский   - `zh` — китайский …"""
     search: int | None = None
-    """Поиск по ТНВЭД-коду. Работает только в паре с `subjectID`"""
+    """Поиск по коду ТН ВЭД. Работает только в паре с `subjectID`"""
+
+
+class GetDirectoryTnvedAll(WBMethod[GetDirectoryTnvedAllResponse]):
+    """Список кодов ТН ВЭД
+
+    GET /api/content/v2/directory/tnved/all
+    """
+
+    __path__ = "/api/content/v2/directory/tnved/all"
+    __http_method__ = "GET"
+    __returns__ = GetDirectoryTnvedAllResponse
+    __query_params__ = {"search": "search", "locale": "locale"}
+    __scope__ = Scope.CONTENT
+    __host__ = "https://content-api.wildberries.ru"
+    __rate_limits__ = {"all": (3000, 5)}
+    __items__ = "data"
+
+    locale: str | None = "ru"
+    """Язык полей ответа:   - `ru` — русский   - `en` — английский"""
+    search: int | None = None
+    """Поиск по первым цифрам кода ТН ВЭД. Укажите не более 10 символов"""
 
 
 class GetDirectoryVat(WBMethod[GetDirectoryVatResponse]):

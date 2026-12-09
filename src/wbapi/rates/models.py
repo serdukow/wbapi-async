@@ -21,7 +21,7 @@ class FeeReportItem(WBModel):
     kgvp_pickup: float | None = _field(default=None, name="kgvpPickup")
     """Комиссия по модели **Самовывоз из магазина продавца** (`C&C`), %"""
     kgvp_supplier: float | None = _field(default=None, name="kgvpSupplier")
-    """Комиссия по моделям **Витрина** (`DBS`) и **Курьер WB** (`DBW`), %"""
+    """Комиссия по моделям **Витрина** (`DBS`) и **Деливери WB** (`DBW`), %"""
     kgvp_supplier_express: float | None = _field(default=None, name="kgvpSupplierExpress")
     """Комиссия по модели **Витрина экспресс** (`EDBS`), %"""
     paid_storage_kgvp: float | None = _field(default=None, name="paidStorageKgvp")

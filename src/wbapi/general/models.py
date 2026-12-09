@@ -84,6 +84,11 @@ class GetCommunicationsNewsResponseDataItemTypesItem(WBModel):
     """Название тега"""
 
 
+class GetCommunicationsNotificationsResponse(WBModel):
+    data: list[SellerNotificationsResponse] | None = _field(default=None)
+    """Список уведомлений"""
+
+
 class GetPingResponse(WBModel):
     status: str | None = _field(default=None, name="Status")
     """Статус"""
@@ -92,6 +97,8 @@ class GetPingResponse(WBModel):
 
 
 class GetSellerInfoResponse(WBModel):
+    country: str | None = _field(default=None)
+    """Страна регистрации профиля продавца"""
     name: str | None = _field(default=None)
     """Наименование продавца"""
     sid: str | None = _field(default=None)
@@ -117,7 +124,7 @@ class GetUsersResponseUsersItem(WBModel):
     email: str | None = _field(default=None)
     """Email пользователя"""
     first_name: str | None = _field(default=None, name="firstName")
-    """Имя пользователя"""
+    """Имя пользователя. Поле будет отключено 21 декабря"""
     goods_return: bool | None = _field(default=None, name="goodsReturn")
     """Может ли пользователь одобрять возвраты товаров"""
     id: int | None = _field(default=None)
@@ -129,7 +136,7 @@ class GetUsersResponseUsersItem(WBModel):
     is_owner: bool | None = _field(default=None, name="isOwner")
     """Является ли пользователь владельцем профиля продавца"""
     patronymic: str | None = _field(default=None)
-    """Отчество пользователя"""
+    """Отчество пользователя. Поле будет отключено 21 декабря"""
     phone: str | None = _field(default=None)
     """Номер телефона пользователя"""
     position: str | None = _field(default=None)
@@ -139,7 +146,7 @@ class GetUsersResponseUsersItem(WBModel):
     строка) — пользователь, который не активировал доступ
     """
     second_name: str | None = _field(default=None, name="secondName")
-    """Фамилия пользователя"""
+    """Фамилия пользователя. Поле будет отключено 21 декабря"""
 
 
 class GetUsersResponseUsersItemAccessItem(WBModel):
@@ -244,6 +251,28 @@ class PlanBuilderPackage(WBModel):
     """Статус пакета:   - `active` — активен   - `pendingActivation` — подключён, начнёт работать с
     00:00 следующего дня …
     """
+
+
+class SellerNotificationsResponse(WBModel):
+    date: str | None = _field(default=None)
+    """Дата и время отправки уведомления"""
+    id: str | None = _field(default=None)
+    """ID уведомления"""
+    link_data: SellerNotificationsResponseLinkData | None = _field(default=None, name="linkData")
+    """Данные кнопки в уведомлении"""
+    text: str | None = _field(default=None)
+    """Текст уведомления"""
+    title: str | None = _field(default=None)
+    """Заголовок уведомления"""
+
+
+class SellerNotificationsResponseLinkData(WBModel):
+    """Данные кнопки в уведомлении"""
+
+    link_href: str | None = _field(default=None, name="linkHref")
+    """URL кнопки в уведомлении"""
+    link_text: str | None = _field(default=None, name="linkText")
+    """Текст кнопки в уведомлении"""
 
 
 class SubscriptionsJamInfo(WBModel):

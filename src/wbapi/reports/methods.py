@@ -205,7 +205,7 @@ class GetAnalyticsAntifraudDetails(WBMethod[GetAnalyticsAntifraudDetailsResponse
     }
 
     date: str | None = None
-    """Дата, которая входит в отчётный период, `ГГГГ-ММ-ДД`.  Чтобы получить данные за всё время с
+    """Дата, которая входит в отчётный период, `ГГГГ-ММ-ДД`.Чтобы получить данные за всё время с
     августа 2023,  не указывайте этот параметр
     """
 
@@ -455,11 +455,11 @@ class GetAnalyticsItemReturns(WBMethod[ItemReturns200Response]):
     """Дата начала отчётного периода"""
     date_to: str
     """Дата окончания отчётного периода"""
-    limit: int | None = None
+    limit: int | None = 1000
     """Количество возвратов в ответе"""
-    offset: int | None = None
+    offset: int | None = 0
     """Сколько элементов пропустить. Например, для значения 10 ответ начнется с 11 элемента"""
-    status: str | None = None
+    status: str | None = "archive"
     """Статус возврата:   - `archive` — архивный   - `active` — активный"""
 
 
@@ -613,7 +613,6 @@ class GetSupplierOrders(WBMethod[list[OrdersItem]]):
     __query_params__ = {"date_from": "dateFrom", "flag": "flag"}
     __scope__ = Scope.STATISTICS
     __host__ = "https://statistics-api.wildberries.ru"
-    __sandbox_host__ = "https://statistics-api-sandbox.wildberries.ru"
     __rate_limits__ = {
         "personal": (600000, 10),
         "service": (600000, 10),
@@ -626,8 +625,8 @@ class GetSupplierOrders(WBMethod[list[OrdersItem]]):
     дату со временем. …
     """
     flag: int | None = 0
-    """Если параметр `flag=0` (или не указан в строке запроса), при вызове API возвращаются данные,
-    …
+    """Чтобы получить заказы с датой и временем обновления информации `lastChangeDate` позднее
+    даты, указанной в `dateFrom`, отправьте запрос без `flag` или с `flag=0` …
     """
 
 
@@ -643,7 +642,6 @@ class GetSupplierSales(WBMethod[list[SalesItem]]):
     __query_params__ = {"date_from": "dateFrom", "flag": "flag"}
     __scope__ = Scope.STATISTICS
     __host__ = "https://statistics-api.wildberries.ru"
-    __sandbox_host__ = "https://statistics-api-sandbox.wildberries.ru"
     __rate_limits__ = {
         "personal": (60000, 1),
         "service": (60000, 1),
@@ -656,8 +654,8 @@ class GetSupplierSales(WBMethod[list[SalesItem]]):
     передать дату или дату со временем. …
     """
     flag: int | None = 0
-    """Если параметр `flag=0` (или не указан в строке запроса), при вызове API возвращаются данные,
-    …
+    """Чтобы получить продажи с датой и временем обновления информации `lastChangeDate` позднее
+    даты, указанной в `dateFrom`, отправьте запрос без `flag` или с `flag=0 …
     """
 
 

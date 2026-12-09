@@ -176,7 +176,7 @@ class GetAnalyticsGoodsLabelingResponseReportItem(WBModel):
     photo_urls: list[str] | None = _field(default=None, name="photoUrls")
     """URL фото товара"""
     shk_id: int | None = _field(default=None, name="shkID")
-    """Штрихкод товара в WB"""
+    """Штрихкод"""
     sku: str | None = _field(default=None)
     """Баркод из карточки товара"""
 
@@ -218,7 +218,7 @@ class GetPaidStorageTasksDownloadResponseItem(WBModel):
     chrt_id: int | None = _field(default=None, name="chrtId")
     """ID размера для этого артикула WB"""
     date: str | None = _field(default=None)
-    """Дата, за которую был расчёт или перерасчёт"""
+    """Дата расчёта или перерасчёта"""
     gi_id: int | None = _field(default=None, name="giId")
     """ID поставки"""
     log_warehouse_coef: float | None = _field(default=None, name="logWarehouseCoef")
@@ -360,6 +360,10 @@ class MeasurementPenaltiesData(WBModel):
 
 
 class MeasurementPenaltiesDataReportsItem(WBModel):
+    date_end: str | None = _field(default=None, name="dateEnd")
+    """Дата и время окончания действия коэффициента"""
+    date_start: str | None = _field(default=None, name="dateStart")
+    """Дата и время начала действия коэффициента"""
     dim_id: int | None = _field(default=None, name="dimId")
     """ID замера"""
     dt_bonus: str | None = _field(default=None, name="dtBonus")

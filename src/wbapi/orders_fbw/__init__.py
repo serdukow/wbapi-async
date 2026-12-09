@@ -8,8 +8,15 @@ from typing import TYPE_CHECKING, Any
 
 from .methods import (
     CreateAcceptanceOption,
+    CreateSuppliesDraft,
+    CreateSuppliesDraftsItem,
+    DeleteSuppliesDraft,
+    DeleteSuppliesDraftsItem,
     GetSupplies,
     GetSuppliesById,
+    GetSuppliesDiscrepancies,
+    GetSuppliesDrafts,
+    GetSuppliesDraftsItems,
     GetSuppliesGoods,
     GetSuppliesPackage,
     GetTransitTariffs,
@@ -18,7 +25,14 @@ from .methods import (
 from .models import (
     ModelsBox,
     ModelsDateFilterRequest,
+    ModelsDraftAddItemsErrorResponse,
+    ModelsDraftCreateResponse,
+    ModelsDraftDeleteItemsErrorResponse,
     ModelsGoodInSupply,
+    ModelsItem,
+    ModelsItemDiscrepancyResponse,
+    ModelsListDraftItemsResponse,
+    ModelsListDraftsResponse,
     ModelsOptionsResultModel,
     ModelsSupply,
     ModelsSupplyDetails,
@@ -36,12 +50,10 @@ class OrdersFbw:
 
     Узнать больше о поставках FBW можно в справочном центре
 
-    В разделе описаны методы получения:
-      - информации для формирования поставок
-      - информации о поставках
-
-    Вы можете создавать карточки товара в песочнице Контента, а потом использовать баркоды товаров в
-    песочнице Поставок
+    С помощью методов этого раздела вы можете:
+      - получить информацию для формирования поставок
+      - получить информацию о поставках
+      - управлять черновиками поставок
     """
 
     __slots__ = ("_api",)
@@ -58,6 +70,37 @@ class OrdersFbw:
             **Максимум одно значение**
         """
         return await CreateAcceptanceOption(body=body, warehouse_id=warehouse_id).emit(self._api)
+
+    async def create_supplies_draft(self) -> ModelsDraftCreateResponse:
+        """Создать черновик"""
+        return await CreateSuppliesDraft().emit(self._api)
+
+    async def create_supplies_drafts_item(
+        self, *, draft_id: str | int, items: list[ModelsItem]
+    ) -> ModelsDraftAddItemsErrorResponse:
+        """Добавить товары в черновик
+
+        :param draft_id: ID черновика
+        :param items: Список товаров
+        """
+        return await CreateSuppliesDraftsItem(draft_id=draft_id, items=items).emit(self._api)
+
+    async def delete_supplies_draft(self, *, draft_id: str | int) -> None:
+        """Удалить черновик
+
+        :param draft_id: ID черновика
+        """
+        await DeleteSuppliesDraft(draft_id=draft_id).emit(self._api)
+
+    async def delete_supplies_drafts_item(
+        self, *, draft_id: str | int, skus: list[str]
+    ) -> ModelsDraftDeleteItemsErrorResponse:
+        """Удалить товары из черновика
+
+        :param draft_id: ID черновика
+        :param skus: Список баркодов
+        """
+        return await DeleteSuppliesDraftsItem(draft_id=draft_id, skus=skus).emit(self._api)
 
     async def get_supplies(
         self,
@@ -111,6 +154,64 @@ class OrdersFbw:
             — ID поставки, если в `ID` передаёте ID поставки
         """
         return await GetSuppliesById(id_=id_, is_preorder_id=is_preorder_id).emit(self._api)
+
+    async def get_supplies_discrepancies(
+        self, *, supply_id: str | int
+    ) -> list[ModelsItemDiscrepancyResponse]:
+        """Расхождения в поставке
+
+        :param supply_id: ID поставки
+        """
+        return await GetSuppliesDiscrepancies(supply_id=supply_id).emit(self._api)
+
+    async def get_supplies_drafts(
+        self,
+        *,
+        limit: int | None = 1000,
+        offset: int | None = 0,
+        order: str | None = "desc",
+        sort: str | None = "createDt",
+        auto_paginate: bool = False,
+    ) -> ModelsListDraftsResponse | list[Any]:
+        """Список черновиков
+
+        :param limit: Количество черновиков в ответе
+        :param offset: Сколько элементов пропустить. Например, для значения 10 ответ начнется с 11 элемента
+        :param order: Порядок выдачи:   - `desc` — по убыванию   - `asc` — по возрастанию
+        :param sort: Сортировка:   - `createdDt` — по дате создания черновика   - `updatedDt` — по дате
+            обновления черновика
+        :param auto_paginate: автоматически собрать все страницы выборки
+        """
+        call = GetSuppliesDrafts(limit=limit, offset=offset, order=order, sort=sort)
+        return await call.paginate(self._api) if auto_paginate else await call.emit(self._api)
+
+    async def iter_get_supplies_drafts(
+        self,
+        *,
+        limit: int | None = 1000,
+        offset: int | None = 0,
+        order: str | None = "desc",
+        sort: str | None = "createDt",
+    ) -> AsyncIterator[Any]:
+        """Список черновиков — постранично, по одной записи.
+
+        :param limit: Количество черновиков в ответе
+        :param offset: Сколько элементов пропустить. Например, для значения 10 ответ начнется с 11 элемента
+        :param order: Порядок выдачи:   - `desc` — по убыванию   - `asc` — по возрастанию
+        :param sort: Сортировка:   - `createdDt` — по дате создания черновика   - `updatedDt` — по дате
+            обновления черновика
+        """
+        async for item in GetSuppliesDrafts(limit=limit, offset=offset, order=order, sort=sort).stream(
+            self._api
+        ):
+            yield item
+
+    async def get_supplies_drafts_items(self, *, draft_id: str | int) -> ModelsListDraftItemsResponse:
+        """Список товаров в черновике
+
+        :param draft_id: ID черновика
+        """
+        return await GetSuppliesDraftsItems(draft_id=draft_id).emit(self._api)
 
     async def get_supplies_goods(
         self,

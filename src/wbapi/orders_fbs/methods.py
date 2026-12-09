@@ -24,17 +24,21 @@ from .models import (
     GetSuppliesResponse,
     GetSuppliesTrbxResponse,
     GetSuppliesTrbxStickersResponse,
+    GetSuppliesWaybillStatusResponse,
     Pass,
     PassOffice,
     ShippingPointsResponse,
     Supply,
+    SupplyDispatchPointsResponse,
     UpdateSettingsAutoreturnsItemResponse,
-    UpdateSuppliesResponse,
+    UpdateSuppliesDispatchMethodResponse,
+    UpdateSuppliesWaybillResponse,
     UpdateSupplyShippingMethod,
     UpdateSupplyWaybill,
     V3ArchiveOrders,
     V3OrdersMetaAPI,
     V3SupplyOrderIDsAPI,
+    V3TransferOrdersToAssemblyResponse,
 )
 
 
@@ -369,12 +373,12 @@ class GetOrdersStickers(WBMethod[GetOrdersStickersResponse]):
 
     height: int
     """Высота стикера"""
+    orders: list[int]
+    """Список ID сборочных заданий"""
     type_: str
     """Тип стикера"""
     width: int
     """Ширина стикера"""
-    orders: list[int] | None = None
-    """Список ID сборочных заданий"""
 
 
 class GetPasses(WBMethod[list[Pass]]):
@@ -520,6 +524,7 @@ class GetStickersCrossBorder(WBMethod[GetStickersCrossBorderResponse]):
     __host__ = "https://marketplace-api.wildberries.ru"
     __rate_limits__ = {"all": (4000, 20)}
     __body_fields__ = {"orders": "orders"}
+    __body_required__ = True
 
     orders: list[int] | None = None
     """Список ID сборочных заданий"""
@@ -626,6 +631,35 @@ class GetSuppliesOrdersReshipment(WBMethod[GetSuppliesOrdersReshipmentResponse])
     __items__ = "orders"
 
 
+class GetSuppliesShippingPoints(WBMethod[SupplyDispatchPointsResponse]):
+    """Получить список пунктов отгрузки поставки
+
+    GET /api/marketplace/v3/fbs/supplies/{supplyId}/shipping-points
+    """
+
+    __path__ = "/api/marketplace/v3/fbs/supplies/{supplyId}/shipping-points"
+    __http_method__ = "GET"
+    __returns__ = SupplyDispatchPointsResponse
+    __path_params__ = ("supplyId",)
+    __query_params__ = {"city": "city", "office_type": "officeType", "shipping_dt": "shippingDt"}
+    __scope__ = Scope.MARKETPLACE
+    __host__ = "https://marketplace-api.wildberries.ru"
+    __rate_limits__ = {"all": (4000, 20)}
+
+    city: str
+    """Населённый пункт отгрузки поставки, кириллица"""
+    office_type: str
+    """Тип пункта отгрузки. Укажите значения через запятую:   - `sc` — сортировочный центр   - `sw`
+    — склад   - `pp` — пункт выдачи заказов (ПВЗ) …
+    """
+    supply_id: str | int
+    """ID поставки"""
+    shipping_dt: str | None = None
+    """Планируемая дата отгрузки поставки в формате `YYYY-MM-DD`. Обязательно для заказов МГТ
+    (`"cargoType":1`) и КГТ+ (`"cargoType":3`). …
+    """
+
+
 class GetSuppliesTrbx(WBMethod[GetSuppliesTrbxResponse]):
     """Получить список грузомест поставки
 
@@ -667,7 +701,26 @@ class GetSuppliesTrbxStickers(WBMethod[GetSuppliesTrbxStickersResponse]):
     trbx_ids: list[str]
     """Список ID грузомест, по которым необходимо вернуть стикеры"""
     type_: str
-    """Тип стикера"""
+    """Формат стикера"""
+
+
+class GetSuppliesWaybillStatus(WBMethod[GetSuppliesWaybillStatusResponse]):
+    """Получить статусы обработки ЭТрН поставок
+
+    POST /api/marketplace/v3/fbs/supplies/waybill/status
+    """
+
+    __path__ = "/api/marketplace/v3/fbs/supplies/waybill/status"
+    __http_method__ = "POST"
+    __returns__ = GetSuppliesWaybillStatusResponse
+    __scope__ = Scope.MARKETPLACE
+    __host__ = "https://marketplace-api.wildberries.ru"
+    __rate_limits__ = {"all": (4000, 20)}
+    __body_fields__ = {"supply_ids": "supplyIds"}
+    __body_required__ = True
+
+    supply_ids: list[str]
+    """ID поставок"""
 
 
 class SetMetaCustomsDeclaration(WBMethod[None]):
@@ -810,7 +863,7 @@ class SetMetaUin(WBMethod[None]):
     """УИН"""
 
 
-class SetSuppliesShippingMethod(WBMethod[UpdateSuppliesResponse]):
+class SetSuppliesShippingMethod(WBMethod[UpdateSuppliesDispatchMethodResponse]):
     """Установить параметры отгрузки поставок
 
     PATCH /api/marketplace/v3/fbs/supplies/shipping-method
@@ -818,7 +871,7 @@ class SetSuppliesShippingMethod(WBMethod[UpdateSuppliesResponse]):
 
     __path__ = "/api/marketplace/v3/fbs/supplies/shipping-method"
     __http_method__ = "PATCH"
-    __returns__ = UpdateSuppliesResponse
+    __returns__ = UpdateSuppliesDispatchMethodResponse
     __scope__ = Scope.MARKETPLACE
     __host__ = "https://marketplace-api.wildberries.ru"
     __rate_limits__ = {"all": (4000, 20)}
@@ -829,7 +882,7 @@ class SetSuppliesShippingMethod(WBMethod[UpdateSuppliesResponse]):
     """Не более 100 элементов, не менее 1 элемент"""
 
 
-class SetSuppliesWaybill(WBMethod[UpdateSuppliesResponse]):
+class SetSuppliesWaybill(WBMethod[UpdateSuppliesWaybillResponse]):
     """Установить ID ЭТрН поставок
 
     PATCH /api/marketplace/v3/fbs/supplies/waybill
@@ -837,7 +890,7 @@ class SetSuppliesWaybill(WBMethod[UpdateSuppliesResponse]):
 
     __path__ = "/api/marketplace/v3/fbs/supplies/waybill"
     __http_method__ = "PATCH"
-    __returns__ = UpdateSuppliesResponse
+    __returns__ = UpdateSuppliesWaybillResponse
     __scope__ = Scope.MARKETPLACE
     __host__ = "https://marketplace-api.wildberries.ru"
     __rate_limits__ = {"all": (4000, 20)}
@@ -965,3 +1018,29 @@ class UpdateSuppliesOrder(WBMethod[None]):
     """ID поставки"""
     orders: list[int] | None = None
     """ID сборочных заданий"""
+
+
+class UpdateSuppliesOrdersTransfer(WBMethod[V3TransferOrdersToAssemblyResponse]):
+    """Перевести сборочные задания из доставки на сборку
+
+    PATCH /api/marketplace/v3/fbs/supplies/{supplyId}/orders/transfer
+    """
+
+    __path__ = "/api/marketplace/v3/fbs/supplies/{supplyId}/orders/transfer"
+    __http_method__ = "PATCH"
+    __returns__ = V3TransferOrdersToAssemblyResponse
+    __path_params__ = ("supplyId",)
+    __scope__ = Scope.MARKETPLACE
+    __host__ = "https://marketplace-api.wildberries.ru"
+    __rate_limits__ = {"all": (4000, 20)}
+    __body_fields__ = {"order_ids": "orderIds", "new_supply_id": "newSupplyId"}
+    __body_required__ = True
+
+    new_supply_id: str
+    """ID поставки, в которую будут перемещены сборочные задания. Поставка не должна быть в
+    доставке
+    """
+    order_ids: list[int]
+    """Список ID сборочных заданий, которые нужно перевести на сборку"""
+    supply_id: str | int
+    """ID поставки, из которой будут перемещены заказы"""

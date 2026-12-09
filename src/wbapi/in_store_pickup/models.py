@@ -162,6 +162,10 @@ class ApiNewOrder(WBModel):
     """
     skus: list[str] | None = _field(default=None)
     """Массив баркодов товара"""
+    tire_service: bool | None = _field(default=None, name="tireService")
+    """Указал ли покупатель, что ему требуется услуга шиномонтажа:   - `false` — нет, услуга
+    шиномонтажа не требуется   - `true` — да, услуга шиномонтажа требуется
+    """
     warehouse_address: str | None = _field(default=None, name="warehouseAddress")
     """Адрес магазина (склада продавца), на который поступило сборочное задание"""
     warehouse_id: int | None = _field(default=None, name="warehouseId")
@@ -233,6 +237,10 @@ class ApiOrder(WBModel):
     """
     skus: list[str] | None = _field(default=None)
     """Массив баркодов товара"""
+    tire_service: bool | None = _field(default=None, name="tireService")
+    """Указал ли покупатель, что ему требуется услуга шиномонтажа:   - `false` — нет, услуга
+    шиномонтажа не требуется   - `true` — да, услуга шиномонтажа требуется
+    """
     warehouse_address: str | None = _field(default=None, name="warehouseAddress")
     """Адрес магазина (склада продавца), на который поступило сборочное задание"""
     warehouse_id: int | None = _field(default=None, name="warehouseId")
@@ -259,7 +267,7 @@ class ApiOrderClientInfoResp(WBModel):
 class ApiOrderFinalPriceResult(WBModel):
     data: ApiOrderFinalPriceResultData | None = _field(default=None)
     """Данные сборочного задания.  Если `"data":{}`, данные формируются. Повторите запрос позднее.
-    Максимальное время формирования данных около 3 минут. …
+    Максимальное время формирования данных около 1 минуты. …
     """
     errors: list[ApiBatchErrorFinalPriceResponse] | None = _field(default=None)
     """Детали ошибки"""

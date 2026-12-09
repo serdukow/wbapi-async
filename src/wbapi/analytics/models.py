@@ -726,7 +726,7 @@ class GetStocksReportOfficesBody(WBModel):
 
 
 class GetStocksReportOfficesResponse(WBModel):
-    data: TableShippingOfficeResponse | None = _field(default=None)
+    data: TableDispatchOfficeResponse | None = _field(default=None)
 
 
 class GetStocksReportProductsBody(WBModel):
@@ -927,11 +927,11 @@ class InventoryWbResponseItemsItem(WBModel):
     quantity: int | None = _field(default=None)
     """Количество товара на складе, доступное клиентам для добавления в корзину"""
     region_name: str | None = _field(default=None, name="regionName")
-    """Регион отгрузки. На данный момент может быть только `Склад WB`"""
+    """Страна отгрузки"""
     warehouse_id: int | None = _field(default=None, name="warehouseId")
-    """ID склада. На данный момент может быть только `-999999`"""
+    """ID склада"""
     warehouse_name: str | None = _field(default=None, name="warehouseName")
-    """Название склада. На данный момент может быть только `Склад WB`"""
+    """Название склада"""
 
 
 class ItemHistoryRequest(WBModel):
@@ -1185,7 +1185,7 @@ class Order(WBModel):
 
     cancel_type: str | None = _field(default=None, name="cancelType")
     """Тип отмены (при `"status":"cancel"`):   - `app` — отказ до получения   - `receipt` — отказ
-    при получении   - `expire` — истёк срок получения …
+    при получении   - `expire` — истёк срок получения   - `other` — иное
     """
     chrt_id: int | None = _field(default=None, name="chrtId")
     """ID размера"""
@@ -1216,10 +1216,11 @@ class Order(WBModel):
     `createdAt`
     """
     warehouse_name: str | None = _field(default=None, name="warehouseName")
-    """Название склада. На данный момент для складов WB может быть только `Склад WB`"""
+    """Название склада. Для складов WB в России может быть только `Склад WB РФ` или `Склад WB СГТ
+    РФ`
+    """
     warehouse_region: str | None = _field(default=None, name="warehouseRegion")
-    """Федеральный округ склада. Если склад не в России, возвращается страна. На данный момент для
-    складов WB может быть только `""`
+    """Регион отгрузки. Если склад принадлежит WB или продавцу не в России, возвращается страна
     """
 
 
@@ -1527,8 +1528,85 @@ class TableDetailsRequest(WBModel):
 class TableDetailsResponse(WBModel):
     currency: str | None = _field(default=None)
     """Валюта отчёта"""
-    products: list[TableItemItem] | None = _field(default=None)
+    products: list[TableItem] | None = _field(default=None)
     """Список товаров в группе по фильтру"""
+
+
+class TableDispatchOfficeItem(WBModel):
+    """Данные по региону отгрузки"""
+
+    metrics: TableDispatchOfficeItemMetrics | None = _field(default=None)
+    """Метрики по региону"""
+    offices: list[TableDispatchOfficeItemOfficesItem] | None = _field(default=None)
+    """Данные по складам"""
+    region_name: str | None = _field(default=None, name="regionName")
+    """Страна отгрузки"""
+
+
+class TableDispatchOfficeItemMetrics(WBModel):
+    from_client_count: int | None = _field(default=None, name="fromClientCount")
+    """В пути от клиента, шт."""
+    sale_rate: TableDispatchOfficeItemMetricsSaleRate | None = _field(default=None, name="saleRate")
+    """Оборачиваемость текущих остатков. Особые случаи:   1. `"hours":-1` — бесконечная
+    длительность   2. `"hours":-2` — нулевая длительность …
+    """
+    stock_count: int | None = _field(default=None, name="stockCount")
+    """Остатки на текущий день, шт."""
+    stock_sum: int | None = _field(default=None, name="stockSum")
+    """Остатки на текущий день, сумма"""
+    to_client_count: int | None = _field(default=None, name="toClientCount")
+    """В пути к клиенту, шт."""
+
+
+class TableDispatchOfficeItemMetricsSaleRate(WBModel):
+    """Оборачиваемость текущих остатков. Особые случаи:"""
+
+    days: int | None = _field(default=None)
+    """Количество дней"""
+    hours: int | None = _field(default=None)
+    """Количество часов"""
+
+
+class TableDispatchOfficeItemOfficesItem(WBModel):
+    metrics: TableDispatchOfficeItemOfficesItemMetrics | None = _field(default=None)
+    """Метрики по складу"""
+    office_id: int | None = _field(default=None, name="officeID")
+    """ID склада"""
+    office_name: str | None = _field(default=None, name="officeName")
+    """Название склада"""
+
+
+class TableDispatchOfficeItemOfficesItemMetrics(WBModel):
+    from_client_count: int | None = _field(default=None, name="fromClientCount")
+    """В пути от клиента, шт."""
+    sale_rate: TableDispatchOfficeItemOfficesItemMetricsSaleRate | None = _field(
+        default=None, name="saleRate"
+    )
+    """Оборачиваемость текущих остатков. Особые случаи:   1. `"hours":-1` — бесконечная
+    длительность   2. `"hours":-2` — нулевая длительность …
+    """
+    stock_count: int | None = _field(default=None, name="stockCount")
+    """Остатки на текущий день, шт."""
+    stock_sum: int | None = _field(default=None, name="stockSum")
+    """Остатки на текущий день, сумма"""
+    to_client_count: int | None = _field(default=None, name="toClientCount")
+    """В пути к клиенту, шт."""
+
+
+class TableDispatchOfficeItemOfficesItemMetricsSaleRate(WBModel):
+    """Оборачиваемость текущих остатков. Особые случаи:"""
+
+    days: int | None = _field(default=None)
+    """Количество дней"""
+    hours: int | None = _field(default=None)
+    """Количество часов"""
+
+
+class TableDispatchOfficeResponse(WBModel):
+    currency: str | None = _field(default=None)
+    """Валюта отчёта"""
+    regions: list[TableDispatchOfficeItem] | None = _field(default=None)
+    """Множество данных по регионам отгрузки"""
 
 
 class TableGroupItem(WBModel):
@@ -1536,7 +1614,7 @@ class TableGroupItem(WBModel):
 
     brand_name: str | None = _field(default=None, name="brandName")
     """Бренд"""
-    items: list[TableItemItem] | None = _field(default=None)
+    items: list[TableItem] | None = _field(default=None)
     """Массив товаров группы"""
     metrics: TableGroupItemMetrics | None = _field(default=None)
     """Метрики товара в таблице"""
@@ -1641,7 +1719,7 @@ class TableGroupItemSt(WBModel):
 
     brand_name: str | None = _field(default=None, name="brandName")
     """Бренд"""
-    items: list[TableItemItemSt] | None = _field(default=None)
+    items: list[TableItemSt] | None = _field(default=None)
     """Товары группы"""
     metrics: TableGroupItemStMetrics | None = _field(default=None)
     """Метрики группы"""
@@ -1784,6 +1862,10 @@ class TableGroupResponseSt(WBModel):
     """Множество данных по группам"""
 
 
+class TableItem(WBModel):
+    pass
+
+
 class TableItemFloat(WBModel):
     """Рейтинг продавца"""
 
@@ -1793,11 +1875,14 @@ class TableItemFloat(WBModel):
     """Динамика по сравнению с предыдущим периодом, %"""
 
 
-class TableItemItem(WBModel):
-    pass
+class TableItemResponse(WBModel):
+    currency: str | None = _field(default=None)
+    """Валюта отчёта"""
+    items: list[TableItemSt] | None = _field(default=None)
+    """Множество данных по товарам"""
 
 
-class TableItemItemSt(WBModel):
+class TableItemSt(WBModel):
     """Данные по товару"""
 
     brand_name: str | None = _field(default=None, name="brandName")
@@ -1809,7 +1894,7 @@ class TableItemItemSt(WBModel):
     """Является ли товар удалённым"""
     main_photo: str | None = _field(default=None, name="mainPhoto")
     """Ссылка на главное фото"""
-    metrics: TableItemItemStMetrics | None = _field(default=None)
+    metrics: TableItemStMetrics | None = _field(default=None)
     """Метрики товара"""
     name: str | None = _field(default=None)
     """Название товара"""
@@ -1821,7 +1906,7 @@ class TableItemItemSt(WBModel):
     """Артикул продавца"""
 
 
-class TableItemItemStMetrics(WBModel):
+class TableItemStMetrics(WBModel):
     availability: str | None = _field(default=None)
     """Доступность товара:   - `deficient` — Дефицит   - `actual` — Актуальный   - `balanced` —
     Баланс   - `nonActual` — Неактуальный   - `nonLiquid` — Неликвид …
@@ -1830,7 +1915,7 @@ class TableItemItemStMetrics(WBModel):
     """Среднее количество заказов в день"""
     avg_orders_by_month: list[FloatGraphByPeriodItem] | None = _field(default=None, name="avgOrdersByMonth")
     """Среднее количество заказов по месяцам"""
-    avg_stock_turnover: TableItemItemStMetricsAvgStockTurnover | None = _field(
+    avg_stock_turnover: TableItemStMetricsAvgStockTurnover | None = _field(
         default=None, name="avgStockTurnover"
     )
     """Оборачиваемость средних остатков. Особые случаи:   1. `"hours":-1` — бесконечная
@@ -1842,7 +1927,7 @@ class TableItemItemStMetrics(WBModel):
     """Процент выкупа"""
     buyout_sum: int | None = _field(default=None, name="buyoutSum")
     """Выкупы, сумма"""
-    current_price: TableItemItemStMetricsCurrentPrice | None = _field(default=None, name="currentPrice")
+    current_price: TableItemStMetricsCurrentPrice | None = _field(default=None, name="currentPrice")
     """Текущая цена"""
     from_client_count: int | None = _field(default=None, name="fromClientCount")
     """В пути от клиента, шт."""
@@ -1862,7 +1947,7 @@ class TableItemItemStMetrics(WBModel):
     """Упущенные заказы, сумма. Особые случаи:   1. Значение меньше `0` и не равно `-2` — значение
     не рассчитано   2. Значение `-2` — нулевое значение
     """
-    office_missing_time: TableItemItemStMetricsOfficeMissingTime | None = _field(
+    office_missing_time: TableItemStMetricsOfficeMissingTime | None = _field(
         default=None, name="officeMissingTime"
     )
     """Время отсутствия товара на складе. Особые случаи:   1. `"hours":-1` — бесконечная
@@ -1872,7 +1957,7 @@ class TableItemItemStMetrics(WBModel):
     """Заказы, шт."""
     orders_sum: int | None = _field(default=None, name="ordersSum")
     """Заказы, сумма"""
-    sale_rate: TableItemItemStMetricsSaleRate | None = _field(default=None, name="saleRate")
+    sale_rate: TableItemStMetricsSaleRate | None = _field(default=None, name="saleRate")
     """Оборачиваемость текущих остатков. Особые случаи:   1. `"hours":-1` — бесконечная
     длительность   2. `"hours":-2` — нулевая длительность …
     """
@@ -1884,7 +1969,7 @@ class TableItemItemStMetrics(WBModel):
     """В пути к клиенту, шт."""
 
 
-class TableItemItemStMetricsAvgStockTurnover(WBModel):
+class TableItemStMetricsAvgStockTurnover(WBModel):
     """Оборачиваемость средних остатков. Особые случаи:"""
 
     days: int | None = _field(default=None)
@@ -1893,7 +1978,7 @@ class TableItemItemStMetricsAvgStockTurnover(WBModel):
     """Количество часов"""
 
 
-class TableItemItemStMetricsCurrentPrice(WBModel):
+class TableItemStMetricsCurrentPrice(WBModel):
     """Текущая цена"""
 
     max_price: int | None = _field(default=None, name="maxPrice")
@@ -1902,7 +1987,7 @@ class TableItemItemStMetricsCurrentPrice(WBModel):
     """Минимальная цена продавца со скидкой продавца (без учёта скидки WB Клуба)"""
 
 
-class TableItemItemStMetricsOfficeMissingTime(WBModel):
+class TableItemStMetricsOfficeMissingTime(WBModel):
     """Время отсутствия товара на складе. Особые случаи:"""
 
     days: int | None = _field(default=None)
@@ -1911,7 +1996,7 @@ class TableItemItemStMetricsOfficeMissingTime(WBModel):
     """Количество часов"""
 
 
-class TableItemItemStMetricsSaleRate(WBModel):
+class TableItemStMetricsSaleRate(WBModel):
     """Оборачиваемость текущих остатков. Особые случаи:"""
 
     days: int | None = _field(default=None)
@@ -1920,24 +2005,17 @@ class TableItemItemStMetricsSaleRate(WBModel):
     """Количество часов"""
 
 
-class TableItemResponse(WBModel):
-    currency: str | None = _field(default=None)
-    """Валюта отчёта"""
-    items: list[TableItemItemSt] | None = _field(default=None)
-    """Множество данных по товарам"""
-
-
 class TableOfficeItem(WBModel):
     """Данные по складу"""
 
     metrics: TableOfficeItemMetrics | None = _field(default=None)
     """Метрики склада"""
     office_id: int | None = _field(default=None, name="officeID")
-    """ID склада. На данный момент для складов WB может быть только `-999999`"""
+    """ID склада"""
     office_name: str | None = _field(default=None, name="officeName")
-    """Название склада. На данный момент для складов WB может быть только `""`"""
+    """Название склада"""
     region_name: str | None = _field(default=None, name="regionName")
-    """Регион отгрузки. На данный момент для складов WB может быть только `Склад WB`"""
+    """Страна отгрузки"""
 
 
 class TableOfficeItemMetrics(WBModel):
@@ -2037,83 +2115,6 @@ class TableOrderBy(WBModel):
 
 class TableSearchTextItem(WBModel):
     pass
-
-
-class TableShippingOfficeItem(WBModel):
-    """Данные по региону отгрузки"""
-
-    metrics: TableShippingOfficeItemMetrics | None = _field(default=None)
-    """Метрики по региону"""
-    offices: list[TableShippingOfficeItemOfficesItem] | None = _field(default=None)
-    """Данные по складам. На данный момент может быть только `[]`"""
-    region_name: str | None = _field(default=None, name="regionName")
-    """Регион отгрузки. На данный момент для складов WB может быть только `Склад WB`"""
-
-
-class TableShippingOfficeItemMetrics(WBModel):
-    from_client_count: int | None = _field(default=None, name="fromClientCount")
-    """В пути от клиента, шт."""
-    sale_rate: TableShippingOfficeItemMetricsSaleRate | None = _field(default=None, name="saleRate")
-    """Оборачиваемость текущих остатков. Особые случаи:   1. `"hours":-1` — бесконечная
-    длительность   2. `"hours":-2` — нулевая длительность …
-    """
-    stock_count: int | None = _field(default=None, name="stockCount")
-    """Остатки на текущий день, шт."""
-    stock_sum: int | None = _field(default=None, name="stockSum")
-    """Остатки на текущий день, сумма"""
-    to_client_count: int | None = _field(default=None, name="toClientCount")
-    """В пути к клиенту, шт."""
-
-
-class TableShippingOfficeItemMetricsSaleRate(WBModel):
-    """Оборачиваемость текущих остатков. Особые случаи:"""
-
-    days: int | None = _field(default=None)
-    """Количество дней"""
-    hours: int | None = _field(default=None)
-    """Количество часов"""
-
-
-class TableShippingOfficeItemOfficesItem(WBModel):
-    metrics: TableShippingOfficeItemOfficesItemMetrics | None = _field(default=None)
-    """Метрики по складу"""
-    office_id: int | None = _field(default=None, name="officeID")
-    """ID склада"""
-    office_name: str | None = _field(default=None, name="officeName")
-    """Название склада"""
-
-
-class TableShippingOfficeItemOfficesItemMetrics(WBModel):
-    from_client_count: int | None = _field(default=None, name="fromClientCount")
-    """В пути от клиента, шт."""
-    sale_rate: TableShippingOfficeItemOfficesItemMetricsSaleRate | None = _field(
-        default=None, name="saleRate"
-    )
-    """Оборачиваемость текущих остатков. Особые случаи:   1. `"hours":-1` — бесконечная
-    длительность   2. `"hours":-2` — нулевая длительность …
-    """
-    stock_count: int | None = _field(default=None, name="stockCount")
-    """Остатки на текущий день, шт."""
-    stock_sum: int | None = _field(default=None, name="stockSum")
-    """Остатки на текущий день, сумма"""
-    to_client_count: int | None = _field(default=None, name="toClientCount")
-    """В пути к клиенту, шт."""
-
-
-class TableShippingOfficeItemOfficesItemMetricsSaleRate(WBModel):
-    """Оборачиваемость текущих остатков. Особые случаи:"""
-
-    days: int | None = _field(default=None)
-    """Количество дней"""
-    hours: int | None = _field(default=None)
-    """Количество часов"""
-
-
-class TableShippingOfficeResponse(WBModel):
-    currency: str | None = _field(default=None)
-    """Валюта отчёта"""
-    regions: list[TableShippingOfficeItem] | None = _field(default=None)
-    """Множество данных по регионам отгрузки"""
 
 
 class TableSizeResponse(WBModel):

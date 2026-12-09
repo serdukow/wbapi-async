@@ -460,6 +460,9 @@ def singular(word: str) -> str:
 # nothing about what is deleted.
 NAME_FIXES: dict[str, str] = {
     "/adv/v0/delete": "delete_campaign",
+    "/api/advert/v2/adverts": "get_advert_adverts",
+    "/api/advert/v3/adverts": "get_advert_adverts_v3",
+    "/api/advert/v2/budget": "get_advert_budget",
     # WB tells these apart by a singular/plural path alone.
     "/api/v1/offer/{offer_id}": "update_offer_status",
 }
@@ -1258,7 +1261,20 @@ def render_method_index(collected: dict[str, list[dict]]) -> str:
 
 
 def generate_section(spec_file: pathlib.Path, package: str) -> tuple[int, int, str, list[dict]]:
-    generator = Generator(load_spec(spec_file), package)
+    spec = load_spec(spec_file)
+    legacy_file = spec_file.parent / "legacy" / spec_file.name
+    if legacy_file.exists():
+        legacy = load_spec(legacy_file)
+        spec["paths"] = legacy["paths"] | spec["paths"]
+        components = spec.setdefault("components", {})
+        for group, values in legacy.get("components", {}).items():
+            components[group] = values | components.get(group, {})
+    if package == "finances":
+        sale_fields = spec["components"]["schemas"]["SalesReportsDetailedRes"]["properties"]
+        # Preserve the types and fields consumed by existing finance integrations.
+        sale_fields["sellerPromo"]["type"] = "string"
+        sale_fields.setdefault("docTypeName", {"type": "string", "description": "Тип документа"})
+    generator = Generator(spec, package)
     generator.collect()
 
     # Writing an empty section would drop every method the package already has.

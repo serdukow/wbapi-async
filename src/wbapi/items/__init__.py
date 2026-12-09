@@ -27,8 +27,11 @@ from .methods import (
     GetDirectoryColors,
     GetDirectoryCountries,
     GetDirectoryKinds,
+    GetDirectoryOkpd,
+    GetDirectoryOkpdAll,
     GetDirectorySeasons,
     GetDirectoryTnved,
+    GetDirectoryTnvedAll,
     GetDirectoryVat,
     GetGoodsFilterGet,
     GetGoodsFilterPost,
@@ -76,7 +79,10 @@ from .models import (
     GetDirectoryColorsResponse,
     GetDirectoryCountriesResponse,
     GetDirectoryKindsResponse,
+    GetDirectoryOkpdAllResponse,
+    GetDirectoryOkpdResponse,
     GetDirectorySeasonsResponse,
+    GetDirectoryTnvedAllResponse,
     GetDirectoryTnvedResponse,
     GetDirectoryVatResponse,
     GetGoodsFilterResponse,
@@ -126,7 +132,7 @@ class Items:
       - устанавливать цены и скидки
       - управлять остатками товаров и складами, если вы работаете по модели продаж со склада продавца
 
-    Вы можете протестировать методы работы с товарами в песочнице. Также в песочнице доступны
+    Протестировать методы работы с товарами вы можете в песочнице. Также в песочнице доступны
     специальные методы для управления карточками товаров
 
       Узнать, как использовать методы в бизнес-кейсах, можно в инструкции по работе с товарами
@@ -403,6 +409,29 @@ class Items:
         """
         return await GetDirectoryKinds(locale=locale).emit(self._api)
 
+    async def get_directory_okpd(
+        self, *, subject_id: int, locale: str | None = "ru", search: str | None = None
+    ) -> GetDirectoryOkpdResponse:
+        """Код ОКПД2 предмета
+
+        :param subject_id: ID предмета
+        :param locale: Язык полей ответа:   - `ru` — русский
+        :param search: Поиск по фрагменту кода ОКПД2. Работает только в паре с `subjectId`. Укажите первые
+            цифры кода через точку, чтобы найти код по этому фрагменту
+        """
+        return await GetDirectoryOkpd(subject_id=subject_id, locale=locale, search=search).emit(self._api)
+
+    async def get_directory_okpd_all(
+        self, *, locale: str | None = "ru", search: float | None = None
+    ) -> GetDirectoryOkpdAllResponse:
+        """Список кодов ОКПД2
+
+        :param locale: Язык полей ответа:   - `ru` — русский
+        :param search: Поиск по фрагменту кода ОКПД2. Укажите первые цифры кода через точку, чтобы найти код
+            по этому фрагменту
+        """
+        return await GetDirectoryOkpdAll(locale=locale, search=search).emit(self._api)
+
     async def get_directory_seasons(self, *, locale: str | None = None) -> GetDirectorySeasonsResponse:
         """Сезон
 
@@ -414,13 +443,23 @@ class Items:
     async def get_directory_tnved(
         self, *, subject_id: int, locale: str | None = None, search: int | None = None
     ) -> GetDirectoryTnvedResponse:
-        """ТНВЭД-код
+        """Код ТН ВЭД предмета
 
         :param subject_id: ID предмета
         :param locale: Язык полей ответа:   - `ru` — русский   - `en` — английский   - `zh` — китайский …
-        :param search: Поиск по ТНВЭД-коду. Работает только в паре с `subjectID`
+        :param search: Поиск по коду ТН ВЭД. Работает только в паре с `subjectID`
         """
         return await GetDirectoryTnved(subject_id=subject_id, locale=locale, search=search).emit(self._api)
+
+    async def get_directory_tnved_all(
+        self, *, locale: str | None = "ru", search: int | None = None
+    ) -> GetDirectoryTnvedAllResponse:
+        """Список кодов ТН ВЭД
+
+        :param locale: Язык полей ответа:   - `ru` — русский   - `en` — английский
+        :param search: Поиск по первым цифрам кода ТН ВЭД. Укажите не более 10 символов
+        """
+        return await GetDirectoryTnvedAll(locale=locale, search=search).emit(self._api)
 
     async def get_directory_vat(self, *, locale: str | None = None) -> GetDirectoryVatResponse:
         """Ставка НДС
