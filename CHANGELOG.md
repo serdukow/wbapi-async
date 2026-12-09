@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.3.0](https://github.com/serdukow/wbapi-async/compare/v1.2.1...v1.3.0) (2026-12-09)
+
+
+### Features
+
+* refresh Wildberries OpenAPI and add campaigns v3 ([a41f173](https://github.com/serdukow/wbapi-async/commit/a41f1737262096869b69dc984bb65fd3d9594716))
+* refresh Wildberries OpenAPI and add campaigns v3 ([320e8e9](https://github.com/serdukow/wbapi-async/commit/320e8e931e24034276c4780b1965addb56958842))
+
+
+### Bug Fixes
+
+* generate the SDK directly from upstream contracts ([f7cffde](https://github.com/serdukow/wbapi-async/commit/f7cffded5378d84554734e44d3f3611518f44709))
+* generate the SDK directly from upstream contracts ([ef4f291](https://github.com/serdukow/wbapi-async/commit/ef4f29119cc7e92297f36112d95de9312da072e7))
+
 ## [1.2.1](https://github.com/serdukow/wbapi-async/compare/v1.2.0...v1.2.1) (2026-10-30)
 
 
