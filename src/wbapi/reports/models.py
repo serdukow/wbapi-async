@@ -181,31 +181,6 @@ class GetAnalyticsGoodsLabelingResponseReportItem(WBModel):
     """Баркод из карточки товара"""
 
 
-class GetAnalyticsRegionSaleResponse(WBModel):
-    report: list[GetAnalyticsRegionSaleResponseReportItem] | None = _field(default=None)
-
-
-class GetAnalyticsRegionSaleResponseReportItem(WBModel):
-    city_name: str | None = _field(default=None, name="cityName")
-    """Населённый пункт"""
-    country_name: str | None = _field(default=None, name="countryName")
-    """Страна"""
-    fo_name: str | None = _field(default=None, name="foName")
-    """Федеральный округ"""
-    nm_id: int | None = _field(default=None, name="nmID")
-    """Артикул WB"""
-    region_name: str | None = _field(default=None, name="regionName")
-    """Регион"""
-    sa: str | None = _field(default=None)
-    """Артикул продавца"""
-    sale_invoice_cost_price: float | None = _field(default=None, name="saleInvoiceCostPrice")
-    """К перечислению за товар, ₽"""
-    sale_invoice_cost_price_perc: float | None = _field(default=None, name="saleInvoiceCostPricePerc")
-    """Доля, %"""
-    sale_item_invoice_qty: int | None = _field(default=None, name="saleItemInvoiceQty")
-    """Выкупили, шт."""
-
-
 class GetPaidStorageTasksDownloadResponseItem(WBModel):
     barcode: str | None = _field(default=None)
     """Баркод"""

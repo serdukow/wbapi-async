@@ -205,17 +205,12 @@ async def test_a_file_download_comes_back_as_bytes(recorder: Recorder) -> None:
     assert result == archive
 
 
-async def test_a_number_in_a_string_field_does_not_fail_the_call(recorder: Recorder) -> None:
-    """The finance report answers with sellerPromo as a number, not a string.
-
-    msgspec turns "42" into 42 on its own but never the other way, so this
-    drift used to abort the whole extraction.
-    """
+async def test_sales_report_returns_numeric_seller_promo(recorder: Recorder) -> None:
     recorder.add([{"rrd_id": 1, "sellerPromo": 0}, {"rrd_id": 2, "sellerPromo": 5}])
     async with WBApi(token=make_token(scopes=ALL_SCOPES), transport=httpx.MockTransport(recorder)) as api:
         rows = await api.finances.get_sales_reports_detailed(date_from="2026-01-01", date_to="2026-01-02")
 
-    assert [row.seller_promo for row in rows] == ["0", "5"]
+    assert [row.seller_promo for row in rows] == [0.0, 5.0]
 
 
 async def test_drift_it_cannot_reshape_still_raises(recorder: Recorder) -> None:

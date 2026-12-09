@@ -17,7 +17,6 @@ from .models import (
     GetAnalyticsBrandShareResponse,
     GetAnalyticsDeductionsResponse,
     GetAnalyticsGoodsLabelingResponse,
-    GetAnalyticsRegionSaleResponse,
     GetPaidStorageTasksDownloadResponseItem,
     GetTasksResponse,
     GetWarehouseRemainsTasksDownloadResponseItem,
@@ -494,31 +493,6 @@ class GetAnalyticsMeasurementPenalties(WBMethod[MeasurementPenalties]):
     """
     offset: int | None = 0
     """Сколько элементов пропустить. Например, для значения `10` ответ начнётся с 11 элемента"""
-
-
-class GetAnalyticsRegionSale(WBMethod[GetAnalyticsRegionSaleResponse]):
-    """Получить отчёт
-
-    GET /api/v1/analytics/region-sale
-    """
-
-    __path__ = "/api/v1/analytics/region-sale"
-    __http_method__ = "GET"
-    __returns__ = GetAnalyticsRegionSaleResponse
-    __query_params__ = {"date_from": "dateFrom", "date_to": "dateTo"}
-    __scope__ = Scope.ANALYTICS
-    __host__ = "https://seller-analytics-api.wildberries.ru"
-    __rate_limits__ = {
-        "personal": (50000, 5),
-        "service": (50000, 5),
-        "basic_secret": (50000, 5),
-        "basic": (3600000, 1),
-    }
-
-    date_from: str
-    """Начало отчётного периода, `ГГГГ-ММ-ДД`"""
-    date_to: str
-    """Конец отчётного периода, `ГГГГ-ММ-ДД`"""
 
 
 class GetAnalyticsWarehouseMeasurements(WBMethod[WHM]):

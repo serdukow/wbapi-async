@@ -474,17 +474,6 @@ class GetBalanceResponseCashbacksItem(WBModel):
     """Промо-бонусы в базовых единицах валюты профиля продавца"""
 
 
-class GetBudgetResponse(WBModel):
-    cash: int | None = _field(default=None)
-    """Поле не используется. Значение всегда 0."""
-    currency: str | None = _field(default=None)
-    """Валюта аккаунта продавца"""
-    netting: int | None = _field(default=None)
-    """Поле не используется. Значение всегда 0."""
-    total: int | None = _field(default=None)
-    """Бюджет кампании в базовых единицах валюты аккаунта продавца"""
-
-
 class GetCalendarPromotionsDetailsResponse(WBModel):
     data: GetCalendarPromotionsDetailsResponseData | None = _field(default=None)
     """Данные ответа"""

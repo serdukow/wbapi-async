@@ -27,7 +27,6 @@ from .models import (
     GetSuppliesWaybillStatusResponse,
     Pass,
     PassOffice,
-    ShippingPointsResponse,
     Supply,
     SupplyDispatchPointsResponse,
     UpdateSettingsAutoreturnsItemResponse,
@@ -467,28 +466,6 @@ class GetSettingsAutoreturnsSubcategoriesRestricted(
     """Параметр пагинации. Устанавливает значение, с которого надо получить следующий пакет данных.
     Для получения полного списка данных должен быть равен `0` в первом …
     """
-
-
-class GetShippingPoints(WBMethod[ShippingPointsResponse]):
-    """Получить список пунктов отгрузки поставок
-
-    GET /api/marketplace/v3/fbs/shipping-points
-    """
-
-    __path__ = "/api/marketplace/v3/fbs/shipping-points"
-    __http_method__ = "GET"
-    __returns__ = ShippingPointsResponse
-    __query_params__ = {"city": "city", "cargo_type": "cargoType"}
-    __scope__ = Scope.MARKETPLACE
-    __host__ = "https://marketplace-api.wildberries.ru"
-    __rate_limits__ = {"all": (4000, 20)}
-
-    cargo_type: int
-    """Тип товара, который принимает пункт отгрузки:   - `1` — малогабаритный товар (МГТ)   - `2` —
-    сверхгабаритный товар (СГТ)   - `3` — крупногабаритный товар (КГТ+)
-    """
-    city: str
-    """Населённый пункт отгрузки поставки, кириллица"""
 
 
 class GetStatusHistory(WBMethod[GetStatusHistoryResponse]):

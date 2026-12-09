@@ -27,7 +27,6 @@ from .methods import (
     GetSettingsAutoreturns,
     GetSettingsAutoreturnsItems,
     GetSettingsAutoreturnsSubcategoriesRestricted,
-    GetShippingPoints,
     GetStatusHistory,
     GetStickersCrossBorder,
     GetSupplies,
@@ -76,7 +75,6 @@ from .models import (
     GetSuppliesWaybillStatusResponse,
     Pass,
     PassOffice,
-    ShippingPointsResponse,
     Supply,
     SupplyDispatchPointsResponse,
     UpdateSettingsAutoreturnsItemResponse,
@@ -343,16 +341,6 @@ class OrdersFbs:
             self._api
         ):
             yield item
-
-    async def get_shipping_points(self, *, cargo_type: int, city: str) -> ShippingPointsResponse:
-        """Получить список пунктов отгрузки поставок
-
-        :param cargo_type: Тип товара, который принимает пункт отгрузки:   - `1` — малогабаритный товар
-            (МГТ)   - `2` — сверхгабаритный товар (СГТ)   - `3` — крупногабаритный товар
-            (КГТ+)
-        :param city: Населённый пункт отгрузки поставки, кириллица
-        """
-        return await GetShippingPoints(cargo_type=cargo_type, city=city).emit(self._api)
 
     async def get_status_history(self, *, orders: list[int] | None = None) -> GetStatusHistoryResponse:
         """История статусов для сборочных заданий трансграничных поставок

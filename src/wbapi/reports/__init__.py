@@ -22,7 +22,6 @@ from .methods import (
     GetAnalyticsGoodsLabeling,
     GetAnalyticsItemReturns,
     GetAnalyticsMeasurementPenalties,
-    GetAnalyticsRegionSale,
     GetAnalyticsWarehouseMeasurements,
     GetPaidStorageTasksDownload,
     GetPaidStorageTasksStatus,
@@ -43,7 +42,6 @@ from .models import (
     GetAnalyticsBrandShareResponse,
     GetAnalyticsDeductionsResponse,
     GetAnalyticsGoodsLabelingResponse,
-    GetAnalyticsRegionSaleResponse,
     GetPaidStorageTasksDownloadResponseItem,
     GetTasksResponse,
     GetWarehouseRemainsTasksDownloadResponseItem,
@@ -375,16 +373,6 @@ class Reports:
             date_to=date_to, limit=limit, date_from=date_from, offset=offset
         ).stream(self._api):
             yield item
-
-    async def get_analytics_region_sale(
-        self, *, date_from: str, date_to: str
-    ) -> GetAnalyticsRegionSaleResponse:
-        """Получить отчёт
-
-        :param date_from: Начало отчётного периода, `ГГГГ-ММ-ДД`
-        :param date_to: Конец отчётного периода, `ГГГГ-ММ-ДД`
-        """
-        return await GetAnalyticsRegionSale(date_from=date_from, date_to=date_to).emit(self._api)
 
     async def get_analytics_warehouse_measurements(
         self,
